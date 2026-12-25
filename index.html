@@ -1194,6 +1194,217 @@ details[open] > summary .chev { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; }
 }
+
+/* ======================================================================
+ * Investing.com 감성 개편 — 글로벌 마켓 시세판 · 경제 캘린더형 배지 · 메뉴형 클릭다운
+ * 기존 다크 네이비·PPT 클릭다운 구조 위에 금융 포털의 정보 밀도와 구분선을 더한다.
+ * ====================================================================== */
+.ticker-card {
+  border-top: 2px solid var(--accent);
+  background: linear-gradient(180deg, #121C34 0%, #0D1527 100%);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+}
+.ticker-head { padding: 7px 12px 7px 14px; gap: 8px; background: rgba(7, 12, 24, 0.28); }
+.ticker-head-left { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 9px; min-width: 0; }
+.ticker-toggle {
+  appearance: none;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  background: rgba(56, 189, 248, 0.10);
+  color: var(--accent-2);
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  flex: none;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out, transform 120ms ease-out;
+}
+.ticker-toggle:hover { background: rgba(56, 189, 248, 0.18); border-color: rgba(56, 189, 248, 0.7); }
+.ticker-toggle:active { transform: scale(0.96); }
+.ticker-toggle[disabled] { opacity: 0.45; }
+.ticker-track { background: #0C1424; }
+.tkr {
+  flex: 0 0 151px;
+  padding: 9px 11px 10px;
+  gap: 3px;
+  background: transparent;
+  transition: background-color 140ms ease-out;
+}
+.tkr:hover { background: rgba(148, 163, 184, 0.06); }
+.tkr.is-closed { background: linear-gradient(180deg, rgba(148, 163, 184, 0.06), rgba(148, 163, 184, 0.02)); }
+.tkr.is-closed .tkr-val { color: #B8C4D6; }
+.tkr-top { display: flex; align-items: center; justify-content: space-between; gap: 5px; min-width: 0; }
+.tkr-name { order: 2; font-size: 10.5px; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tkr-sym { order: 1; font-size: 11.5px; letter-spacing: 0.04em; color: var(--accent-ink); }
+.tkr-top .closed-badge { order: 3; flex: none; }
+.tkr.is-crypto .tkr-sym { color: var(--good-ink); }
+.closed-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 5px;
+  border: 1px solid rgba(203, 213, 225, 0.22);
+  background: rgba(148, 163, 184, 0.18);
+  color: #CBD5E1;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.55;
+  white-space: nowrap;
+}
+.tkr-val { font-size: 16px; letter-spacing: -0.025em; }
+.tkr-chg { font-size: 11.5px; padding: 1px 6px; border-radius: 5px; line-height: 1.55; }
+.tkr-chg.up { background: var(--up-soft); }
+.tkr-chg.down { background: var(--down-soft); }
+.tkr-chg.flat { background: rgba(148, 163, 184, 0.14); }
+.ticker-coins { border-top: 1px solid var(--line-strong); background: #0A1120; animation: coinsReveal 240ms ease-out both; }
+.ticker-coins-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2px 10px; padding: 9px 14px 7px; font-size: 12.5px; font-weight: 700; color: var(--good-ink); }
+.ticker-coins-head span:last-child { font-size: 11.5px; font-weight: 500; color: var(--quiet); }
+.ticker-track-coins .tkr { flex-basis: 172px; }
+@keyframes coinsReveal { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Investing.com 기술적 요약 배지 · 단기/중기/장기 전망 */
+.triple-badges { display: flex; flex-wrap: wrap; gap: 5px 6px; min-width: 0; }
+.obadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.55;
+  white-space: nowrap;
+}
+.obadge.up { color: var(--up-ink); background: var(--up-soft); border-color: rgba(255, 107, 122, 0.22); }
+.obadge.down { color: var(--down-ink); background: var(--down-soft); border-color: rgba(96, 165, 250, 0.24); }
+.obadge.neutral { color: var(--neutral-ink); background: var(--neutral-soft); border-color: rgba(251, 191, 36, 0.22); }
+.obadge .hz-tag { font-size: 11px; font-weight: 700; opacity: 0.82; }
+.outlook-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 760px) { .outlook-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.opill {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 5px;
+  padding: 10px 11px;
+  min-height: 66px;
+  white-space: normal;
+  text-align: left;
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+}
+.opill-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+.opill-name { font-size: 13.5px; font-weight: 800; color: var(--bright); white-space: normal; }
+.opill .state { font-size: 11.5px; padding: 1px 6px; border-radius: 4px; background: rgba(148, 163, 184, 0.14); white-space: nowrap; }
+.opill.up .state { background: var(--up-soft); }
+.opill.down .state { background: var(--down-soft); }
+.opill.neutral .state { background: var(--neutral-soft); }
+.opill-triples { font-size: 11.5px; line-height: 1.55; color: var(--quiet); font-weight: 600; }
+.opill-triples .up { color: var(--up-ink); }
+.opill-triples .down { color: var(--down-ink); }
+.opill-triples .neutral { color: var(--neutral-ink); }
+.horizons { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+@media (min-width: 760px) { .horizons { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.horizon {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--quiet);
+  border-radius: 8px;
+  padding: 10px 11px;
+  min-width: 0;
+}
+.horizon.up { border-left-color: var(--up-ink); }
+.horizon.down { border-left-color: var(--down-ink); }
+.horizon.neutral { border-left-color: var(--neutral-ink); }
+.horizon-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.horizon-label { font-size: 12px; font-weight: 800; color: var(--quiet); }
+.horizon-reason { margin-top: 6px; font-size: 14.5px; line-height: 1.62; color: var(--text); }
+
+/* 추천주: 1차 목록 + 종목 안 메뉴별 클릭다운 */
+.pick-info-flags { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.pick-info-flag { font-size: 11.5px; font-weight: 700; line-height: 1.55; padding: 1px 7px; border-radius: 5px; background: rgba(56, 189, 248, 0.10); color: var(--accent-ink); white-space: nowrap; }
+.pick-body { padding: 8px; gap: 8px; background: rgba(7, 12, 24, 0.18); }
+.pick-menu { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); overflow: hidden; min-width: 0; }
+.pick-menu[open] { border-color: rgba(56, 189, 248, 0.34); }
+.pick-menu-sum {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 9px 11px;
+  list-style: none;
+  cursor: pointer;
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.45;
+  color: var(--bright);
+}
+.pick-menu-sum .menu-count { margin-left: auto; font-size: 11.5px; font-weight: 700; color: var(--quiet); white-space: nowrap; }
+.pick-menu-sum .chev { margin-left: 2px; }
+.pick-menu[open] .pick-menu-sum { color: var(--accent-2); background: rgba(56, 189, 248, 0.06); }
+.pick-menu-body { display: flex; flex-direction: column; gap: 9px; padding: 10px 11px 12px; border-top: 1px solid var(--line); min-width: 0; }
+.pick-menu-body .pick-levels { min-width: 0; }
+.pick-menu-body .duo { align-items: start; }
+.pick-menu-body .pane { background: rgba(25, 34, 59, 0.72); }
+.pick-menu-body > .pane { margin: 0; }
+.pick-meta { font-family: var(--mono); font-size: 11.5px; color: var(--quiet); }
+
+/* Investing.com 핵심지표 타일 */
+.metric-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+@media (min-width: 760px) { .metric-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.metric {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 9px;
+  min-width: 0;
+}
+.metric-label { display: block; font-size: 11.5px; font-weight: 700; color: var(--quiet); line-height: 1.45; }
+.metric-value { display: block; margin-top: 2px; font-family: var(--mono); font-size: 14px; font-weight: 700; line-height: 1.45; color: var(--bright); }
+.metric.tech { grid-column: 1 / -1; }
+.metric.tech .metric-value { font-family: var(--sans); font-size: 14px; font-weight: 600; }
+.metric-note { margin-top: 7px; font-size: 12.5px; line-height: 1.55; color: var(--quiet); }
+
+/* 공시·어닝콜·증권사 리포트: 금융 포털 표형 리스트 */
+.disc-list, .report-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.disc-item, .report-item { display: grid; grid-template-columns: 74px minmax(0, 1fr); column-gap: 9px; padding: 9px 0; border-top: 1px solid var(--line); min-width: 0; }
+.disc-item:first-child, .report-item:first-child { border-top: 0; padding-top: 0; }
+.disc-date { font-family: var(--mono); font-size: 12px; font-weight: 700; line-height: 1.65; color: var(--accent-2); white-space: nowrap; }
+.disc-title, .report-title { font-size: 14.5px; font-weight: 800; line-height: 1.5; color: var(--bright); }
+.disc-detail { margin-top: 3px; font-size: 14px; line-height: 1.62; color: var(--text); }
+.disc-source, .report-source { margin-top: 3px; font-size: 12px; line-height: 1.5; color: var(--quiet); }
+.earn-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: 12.5px; color: var(--quiet); }
+.earn-quarter { font-size: 12px; font-weight: 800; line-height: 1.55; padding: 1px 7px; border-radius: 5px; background: var(--accent-soft); color: var(--accent-ink); white-space: nowrap; }
+.earn-summary { font-size: 14.5px; line-height: 1.65; color: var(--text); }
+.report-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; }
+.report-house { font-size: 13.5px; font-weight: 800; color: var(--bright); }
+.report-badge { display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 5px; font-size: 11.5px; font-weight: 800; line-height: 1.55; white-space: nowrap; }
+.report-badge.buy { color: var(--up-ink); background: var(--up-soft); }
+.report-badge.hold { color: var(--neutral-ink); background: var(--neutral-soft); }
+.report-badge.none { color: var(--quiet); background: rgba(148, 163, 184, 0.14); }
+.report-target { font-family: var(--mono); font-size: 12.5px; font-weight: 700; color: var(--bright); }
+.report-meta { margin-top: 2px; font-size: 12px; color: var(--quiet); }
+
+/* 미국 주요 기업 어닝콜 · 시장/업종 증권사 리포트 */
+.uec-list, .broker-market-list { display: flex; flex-direction: column; gap: 8px; }
+.uec, .broker-market { background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px; overflow: hidden; min-width: 0; }
+.uec[open], .broker-market[open] { border-color: rgba(56, 189, 248, 0.32); }
+.uec-sum { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; align-items: center; gap: 9px; min-height: 52px; padding: 9px 11px; list-style: none; cursor: pointer; }
+.uec-ticker { font-family: var(--mono); font-size: 13px; font-weight: 800; color: var(--accent-2); letter-spacing: 0.03em; }
+.uec-name { font-size: 14.5px; font-weight: 800; line-height: 1.45; color: var(--bright); }
+.uec-sub { display: block; font-size: 12px; font-weight: 500; color: var(--quiet); }
+.uec-body, .broker-market-body { padding: 10px 12px 12px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+.uec-headline { font-size: 15px; font-weight: 800; line-height: 1.55; color: var(--bright); }
+.uec-summary { font-size: 14.5px; line-height: 1.65; color: var(--text); }
+.broker-market-sum { display: flex; flex-direction: column; gap: 2px; padding: 10px 11px; min-height: 52px; list-style: none; cursor: pointer; }
+.broker-market-top { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; }
+.broker-market-house { font-size: 14.5px; font-weight: 800; color: var(--bright); }
+.broker-market-scope { font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 5px; background: rgba(148, 163, 184, 0.14); color: var(--quiet); white-space: nowrap; }
+.broker-market-view { font-size: 13.5px; font-weight: 700; line-height: 1.5; color: var(--accent-ink); }
+.broker-market-title { font-size: 14px; line-height: 1.55; color: var(--text); }
 </style>
 </head>
 <body>
@@ -1226,10 +1437,17 @@ details[open] > summary .chev { transform: rotate(180deg); }
 
   <section class="ticker-card" aria-label="마켓 티커">
     <div class="ticker-head">
-      <span class="ticker-title">마켓 티커</span>
-      <span class="ticker-asof" id="ticker-asof"></span>
+      <div class="ticker-head-left">
+        <span class="ticker-title">마켓 티커</span>
+        <span class="ticker-asof" id="ticker-asof"></span>
+      </div>
+      <button type="button" class="ticker-toggle" id="ticker-coin-toggle" aria-expanded="false" aria-controls="ticker-coins">+ 코인</button>
     </div>
     <div class="ticker-track" id="ticker-track"></div>
+    <div class="ticker-coins" id="ticker-coins" hidden aria-label="코인 시세">
+      <div class="ticker-coins-head"><span>🪙 코인 · 24시간 거래</span><span>BTC · ETH · XRP · 기본 숨김</span></div>
+      <div class="ticker-track ticker-track-coins" id="ticker-coins-track"></div>
+    </div>
   </section>
 
   <section class="card cal-card" aria-labelledby="cal-title">
@@ -1751,14 +1969,18 @@ details[open] > summary .chev { transform: rotate(180deg); }
    * 상단 마켓 티커 스트립
    * ====================================================== */
   var TICKERS = [
-    { id: "kospi", sym: "KOSPI" },
-    { id: "spx", sym: "S&P 500" },
-    { id: "ixic", sym: "NASDAQ" },
-    { id: "sox", sym: "SOX" },
-    { id: "vix", sym: "VIX" },
-    { id: "usdkrw", sym: "USD/KRW" },
-    { id: "wti", sym: "WTI" },
-    { id: "ust10", sym: "US10Y" }
+    { id: "kospi", sym: "KOSPI", name: "코스피" },
+    { id: "kosdaq", sym: "KOSDAQ", name: "코스닥" },
+    { id: "spx", sym: "S&P 500", name: "S&P500" },
+    { id: "ixic", sym: "NASDAQ", name: "나스닥" },
+    { id: "dow", sym: "DOW", name: "다우존스" },
+    { id: "sox", sym: "SOX", name: "필라델피아 반도체" },
+    { id: "vix", sym: "VIX", name: "공포지수" },
+    { id: "ust10", sym: "US10Y", name: "미 10년물" },
+    { id: "usdkrw", sym: "USD/KRW", name: "원/달러" },
+    { id: "wti", sym: "WTI", name: "WTI" },
+    { id: "brent", sym: "BRENT", name: "브렌트유" },
+    { id: "russell", sym: "RUSSELL", name: "러셀 2000" }
   ];
 
   var IND_CODE = {
@@ -1768,6 +1990,70 @@ details[open] > summary .chev { transform: rotate(180deg); }
     gold: "GOLD", hy: "HY OAS"
   };
 
+  var coinsOpen = false;
+
+  function isClosedMarket(x) {
+    return !!(x && (x.marketClosed === true || x.status === "휴장" || x.closed === true));
+  }
+
+  function tickerCell(sym, name, x, extraClass) {
+    var closed = isClosedMarket(x);
+    var chg = typeof x.change === "number" ? x.change : 0;
+    var tone = toneNum(chg);
+    var cell = el("div", "tkr" + (extraClass ? " " + extraClass : "") + (closed ? " is-closed" : ""));
+    var label = x.changeLabel;
+    if (!label && typeof x.change === "number") label = (x.change > 0 ? "+" : "") + x.change.toFixed(2) + "%";
+    cell.setAttribute("aria-label", (x.name || name || sym) + " " + x.value + (x.unit || "") + (label ? " " + label : "") + (closed ? " 휴장" : ""));
+    var top = el("div", "tkr-top");
+    top.appendChild(el("span", "tkr-sym", sym));
+    top.appendChild(el("span", "tkr-name", name || x.name || ""));
+    if (closed) top.appendChild(el("span", "closed-badge", "휴장"));
+    cell.appendChild(top);
+    var row = el("span", "tkr-row");
+    var val = el("span", "tkr-val", x.value);
+    if (x.unit) val.appendChild(el("span", "tkr-unit", x.unit));
+    row.appendChild(val);
+    if (label) {
+      var arrow = tone === "up" ? "▲ " : (tone === "down" ? "▼ " : "");
+      row.appendChild(el("span", "tkr-chg " + tone, arrow + label));
+    }
+    cell.appendChild(row);
+    return cell;
+  }
+
+  function renderTickerCoins(snap) {
+    var ctrack = $("ticker-coins-track");
+    var toggle = $("ticker-coin-toggle");
+    if (!ctrack) return;
+    clear(ctrack);
+    var coins = (snap && snap.cryptoTickers) || [];
+    coins.forEach(function (c) {
+      ctrack.appendChild(tickerCell(c.symbol || c.sym || String(c.id || "").toUpperCase(), c.name || "", c, "is-crypto"));
+    });
+    if (!coins.length) ctrack.appendChild(el("span", "tkr-empty", "이 회차에는 코인 시세가 없습니다."));
+    if (toggle) toggle.disabled = !coins.length;
+    setCoinOpen(coinsOpen);
+  }
+
+  function setCoinOpen(open) {
+    coinsOpen = !!open;
+    var box = $("ticker-coins");
+    var toggle = $("ticker-coin-toggle");
+    if (box) {
+      if (coinsOpen) {
+        box.removeAttribute("hidden");
+        box.className = "ticker-coins is-open";
+      } else {
+        box.setAttribute("hidden", "");
+        box.className = "ticker-coins";
+      }
+    }
+    if (toggle) {
+      toggle.setAttribute("aria-expanded", String(coinsOpen));
+      toggle.textContent = coinsOpen ? "− 닫기" : "+ 코인";
+    }
+  }
+
   function renderTicker(snap, session) {
     var track = $("ticker-track");
     var asof = $("ticker-asof");
@@ -1776,31 +2062,28 @@ details[open] > summary .chev { transform: rotate(180deg); }
     var inds = getIndicators(snap || {});
     var byId = {};
     inds.forEach(function (x) { if (x && x.id) byId[x.id] = x; });
-    var shown = 0;
+    var shown = 0, closedN = 0;
     TICKERS.forEach(function (t) {
       var x = byId[t.id];
       if (!x) return;
-      var chg = typeof x.change === "number" ? x.change : 0;
-      var tone = toneNum(chg);
-      var cell = el("div", "tkr");
-      var label = x.changeLabel;
-      if (!label && typeof x.change === "number") label = (x.change > 0 ? "+" : "") + x.change.toFixed(2) + "%";
-      cell.setAttribute("aria-label", (x.name || t.sym) + " " + x.value + (x.unit || "") + (label ? " " + label : ""));
-      cell.appendChild(el("span", "tkr-sym", t.sym));
-      var row = el("span", "tkr-row");
-      var val = el("span", "tkr-val", x.value);
-      if (x.unit) val.appendChild(el("span", "tkr-unit", x.unit));
-      row.appendChild(val);
-      if (label) {
-        var arrow = tone === "up" ? "▲ " : (tone === "down" ? "▼ " : "");
-        row.appendChild(el("span", "tkr-chg " + tone, arrow + label));
+      var merged = {};
+      Object.keys(x).forEach(function (k) { merged[k] = x[k]; });
+      if (merged.marketClosed == null && merged.status == null && t.id !== "usdkrw" && t.id !== "wti" && t.id !== "brent" && t.id !== "ust10") {
+        var closedHint = /휴장/.test(String(merged.note || "") + " " + String(merged.asOf || ""));
+        if (closedHint) merged.marketClosed = true;
       }
-      cell.appendChild(row);
-      track.appendChild(cell);
+      if (isClosedMarket(merged)) closedN += 1;
+      track.appendChild(tickerCell(t.sym, t.name, merged, ""));
       shown += 1;
     });
-    if (asof) asof.textContent = (session ? session.time + " 회차" : "최신") + " 기준";
+    if (asof) asof.textContent = (session ? session.time + " 회차" : "최신") + " 기준" + (closedN ? " · 휴장 " + closedN : "");
     if (!shown) track.appendChild(el("span", "tkr-empty", "표시할 시세가 없습니다."));
+    renderTickerCoins(snap || {});
+    var toggle = $("ticker-coin-toggle");
+    if (toggle && !toggle.dataset.bound) {
+      toggle.dataset.bound = "1";
+      toggle.addEventListener("click", function () { setCoinOpen(!coinsOpen); });
+    }
   }
 
   /* ======================================================
@@ -2476,6 +2759,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
    * ====================================================== */
   var NEWS_CATS = [
     { id: "all", label: "전체" },
+    { id: "coin", label: "코인" },
     { id: "policy", label: "정책·관세" },
     { id: "macro", label: "매크로·금리" },
     { id: "geo", label: "지정학·유가" },
@@ -2483,6 +2767,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
     { id: "ai", label: "AI·기업" }
   ];
   var NEWS_RULES = [
+    { id: "coin", re: /비트코인|이더리움|XRP|암호화폐|가상자산|스테이블코인|GENIUS|BTC|ETH/ },
     { id: "geo", re: /호르무즈|유조선|기뢰|이란|중동|확전|유가|WTI|브렌트|해협|드론/ },
     { id: "policy", re: /S\.6088|수출통제|반제|반도체법|관세|희토류|상무부|입법|휴전|규제|장비|수출 제한/ },
     { id: "dividend", re: /배당|배당락|순매수|순매도|기관|외국인|코스피/ },
@@ -2492,6 +2777,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
   var newsFilter = "all";
 
   function newsCatOf(n) {
+    if (n.category && newsCatLabel(n.category)) return n.category;
     var t = (n.title || "") + " " + (n.sectors || "") + " " + (n.tag || "");
     for (var i = 0; i < NEWS_RULES.length; i++) {
       if (NEWS_RULES[i].re.test(t)) return NEWS_RULES[i].id;
@@ -2505,10 +2791,11 @@ details[open] > summary .chev { transform: rotate(180deg); }
   }
 
   function buildNews(snap) {
+    var frag = document.createDocumentFragment();
     var card = el("section", "card");
     var news = snap.news || [];
     var head = el("div", "card-head");
-    head.appendChild(el("h2", "panel-title", "오늘의 미국 뉴스"));
+    head.appendChild(el("h2", "panel-title", "오늘의 미국·코인 뉴스"));
     head.appendChild(el("p", "caption", news.length + "건 · 최신순 · 제목을 탭하면 본문이 펼쳐집니다"));
     card.appendChild(head);
 
@@ -2568,7 +2855,73 @@ details[open] > summary .chev { transform: rotate(180deg); }
       });
     }
     applyNewsFilter(newsFilter);
-    return card;
+    frag.appendChild(card);
+    appendUsEarningsCalls(frag, snap);
+    appendMarketBrokerReports(frag, snap);
+    return frag;
+  }
+
+  /* ======================================================
+   * ②-B 미국 주요 기업 어닝콜 · 시장/업종 증권사 리포트 (Investing.com 카드형)
+   * ====================================================== */
+  function appendUsEarningsCalls(frag, snap) {
+    var list = (snap && snap.usEarningsCalls) || [];
+    if (!list.length) return;
+    var card = el("section", "card");
+    var head = el("div", "card-head");
+    head.appendChild(el("h2", "panel-title", "미국 주요 기업 어닝콜 요약"));
+    head.appendChild(el("p", "caption", list.length + "개사 · 탭하면 실적·가이던스가 펼쳐집니다"));
+    card.appendChild(head);
+    var box = el("div", "uec-list");
+    list.forEach(function (u) {
+      var det = el("details", "uec " + (u.tone || "mixed"));
+      var sum = el("summary", "uec-sum");
+      sum.appendChild(el("span", "uec-ticker", u.ticker || ""));
+      var nameBox = el("span", "uec-name", u.company || "");
+      nameBox.appendChild(el("span", "uec-sub", (u.quarter || "") + (u.date ? " · " + u.date : "")));
+      sum.appendChild(nameBox);
+      sum.appendChild(chev("uec-chev"));
+      det.appendChild(sum);
+      var body = el("div", "uec-body");
+      if (u.headline) body.appendChild(el("p", "uec-headline", u.headline));
+      if (u.summary) body.appendChild(el("p", "uec-summary", u.summary));
+      if ((u.points || []).length) body.appendChild(bulletList(u.points, "bl tight"));
+      if (u.source) body.appendChild(el("p", "news-source", "출처: " + u.source));
+      det.appendChild(body);
+      box.appendChild(det);
+    });
+    card.appendChild(box);
+    frag.appendChild(card);
+  }
+
+  function appendMarketBrokerReports(frag, snap) {
+    var list = (snap && snap.brokerReports) || [];
+    if (!list.length) return;
+    var card = el("section", "card");
+    var head = el("div", "card-head");
+    head.appendChild(el("h2", "panel-title", "시장·업종 증권사 리포트"));
+    head.appendChild(el("p", "caption", list.length + "건 · 주요 증권사 최신 전망"));
+    card.appendChild(head);
+    var box = el("div", "broker-market-list");
+    list.forEach(function (r) {
+      var det = el("details", "broker-market");
+      var sum = el("summary", "broker-market-sum");
+      var top = el("div", "broker-market-top");
+      top.appendChild(el("span", "broker-market-house", r.securities || ""));
+      if (r.scope) top.appendChild(el("span", "broker-market-scope", r.scope));
+      if (r.date) top.appendChild(el("span", "report-meta", r.date));
+      sum.appendChild(top);
+      if (r.view) sum.appendChild(el("p", "broker-market-view", r.view));
+      if (r.title) sum.appendChild(el("p", "broker-market-title", r.title));
+      det.appendChild(sum);
+      var body = el("div", "broker-market-body");
+      if (r.summary) body.appendChild(el("p", "uec-summary", r.summary));
+      if (r.source) body.appendChild(el("p", "news-source", "출처: " + r.source));
+      det.appendChild(body);
+      box.appendChild(det);
+    });
+    card.appendChild(box);
+    frag.appendChild(card);
   }
 
   /* ======================================================
@@ -2587,6 +2940,22 @@ details[open] > summary .chev { transform: rotate(180deg); }
     return b;
   }
 
+  function horizonBadge(rating, tag) {
+    var b = el("span", "obadge " + toneOf(rating));
+    b.appendChild(document.createTextNode(rating || "-"));
+    b.appendChild(el("span", "hz-tag", "(" + tag + ")"));
+    return b;
+  }
+
+  function horizonBadges(sec) {
+    var box = el("div", "triple-badges");
+    box.setAttribute("aria-label", "단기·중기·장기 전망");
+    if (sec.shortOutlook) box.appendChild(horizonBadge(sec.shortOutlook, "단"));
+    if (sec.midOutlook) box.appendChild(horizonBadge(sec.midOutlook, "중"));
+    if (sec.longOutlook) box.appendChild(horizonBadge(sec.longOutlook, "장"));
+    return box;
+  }
+
   function sectorCard(sec) {
     var det = el("details", "sector card");
     det.dataset.group = sec.group || sec.id;
@@ -2598,6 +2967,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
     right.appendChild(chev("sector-chev"));
     head.appendChild(right);
     sumEl.appendChild(head);
+    if (sec.shortOutlook || sec.midOutlook || sec.longOutlook) sumEl.appendChild(horizonBadges(sec));
     if (sec.line) sumEl.appendChild(el("p", "sector-line", sec.line));
 
     var upN = 0, dnN = 0;
@@ -2610,6 +2980,28 @@ details[open] > summary .chev { transform: rotate(180deg); }
     det.appendChild(sumEl);
 
     var body = el("div", "sector-body");
+
+    if (sec.shortOutlook || sec.midOutlook || sec.longOutlook) {
+      var hz = el("section", "slide-block");
+      hz.appendChild(el("h4", "block-title", "단기 · 중기 · 장기 전망"));
+      var hgrid = el("div", "horizons");
+      [
+        { tag: "단", label: "단기 · 1~2주", rating: sec.shortOutlook, reason: sec.shortReason },
+        { tag: "중", label: "중기 · 1~3개월", rating: sec.midOutlook, reason: sec.midReason },
+        { tag: "장", label: "장기 · 6개월+", rating: sec.longOutlook, reason: sec.longReason }
+      ].forEach(function (h) {
+        if (!h.rating && !h.reason) return;
+        var tile = el("div", "horizon " + toneOf(h.rating));
+        var hh = el("div", "horizon-head");
+        hh.appendChild(el("span", "horizon-label", h.label));
+        hh.appendChild(horizonBadge(h.rating, h.tag));
+        tile.appendChild(hh);
+        if (h.reason) tile.appendChild(el("p", "horizon-reason", h.reason));
+        hgrid.appendChild(tile);
+      });
+      hz.appendChild(hgrid);
+      body.appendChild(hz);
+    }
 
     if (sec.line) {
       var b1 = el("section", "slide-block");
@@ -2699,8 +3091,18 @@ details[open] > summary .chev { transform: rotate(180deg); }
       sectors.forEach(function (sec) {
         var pill = el("button", "opill " + toneOf(sec.outlook));
         pill.type = "button";
-        pill.appendChild(el("span", "", sec.name));
-        pill.appendChild(el("span", "state", sec.outlook));
+        var ptop = el("span", "opill-top");
+        ptop.appendChild(el("span", "opill-name", sec.name));
+        ptop.appendChild(el("span", "state", sec.outlook));
+        pill.appendChild(ptop);
+        if (sec.shortOutlook || sec.midOutlook || sec.longOutlook) {
+          var ptri = el("span", "opill-triples");
+          [sec.shortOutlook, sec.midOutlook, sec.longOutlook].forEach(function (r, idx) {
+            if (idx) ptri.appendChild(document.createTextNode(" · "));
+            ptri.appendChild(el("span", toneOf(r), r + (idx === 0 ? "(단)" : idx === 1 ? "(중)" : "(장)")));
+          });
+          pill.appendChild(ptri);
+        }
         pill.addEventListener("click", function () {
           applyFilter(sec.group || sec.id, true, true);
           var card = list.querySelector ? list.querySelector('[data-group="' + (sec.group || sec.id) + '"]') : null;
@@ -2859,6 +3261,118 @@ details[open] > summary .chev { transform: rotate(180deg); }
     return ((cur - ent) / ent) * 100;
   }
 
+  function pickMenu(label, countText, children) {
+    var det = el("details", "pick-menu");
+    var sum = el("summary", "pick-menu-sum");
+    sum.appendChild(el("span", "", label));
+    if (countText) sum.appendChild(el("span", "menu-count", countText));
+    sum.appendChild(chev("pick-menu-chev"));
+    det.appendChild(sum);
+    var body = el("div", "pick-menu-body");
+    (children || []).forEach(function (c) { if (c) body.appendChild(c); });
+    det.appendChild(body);
+    return det;
+  }
+
+  function metricTile(label, value, tech) {
+    if (!value) return null;
+    var tile = el("div", "metric" + (tech ? " tech" : ""));
+    tile.appendChild(el("span", "metric-label", label));
+    tile.appendChild(el("span", "metric-value", value));
+    return tile;
+  }
+
+  function reportOpinionClass(opinion) {
+    var s = String(opinion || "");
+    if (/매수|BUY|Buy|비중확대/.test(s)) return "buy";
+    if (/Not Rated|미제시|없음/.test(s)) return "none";
+    return "hold";
+  }
+
+  function pickMetricsBlock(p) {
+    var m = p.keyMetrics || {};
+    var wrap = el("div");
+    var grid = el("div", "metric-grid");
+    [
+      ["52주 최고", m.week52High],
+      ["52주 최저", m.week52Low],
+      ["PER (TTM)", m.per],
+      ["추정 PER", m.perForward],
+      ["PBR", m.pbr],
+      ["배당수익률", m.dividendYield],
+      ["RSI", m.rsi]
+    ].forEach(function (x) {
+      var t = metricTile(x[0], x[1], false);
+      if (t) grid.appendChild(t);
+    });
+    var trend = metricTile("기술적 추세", m.trend, true);
+    if (trend) grid.appendChild(trend);
+    var sup = metricTile("지지선", m.support, true);
+    if (sup) grid.appendChild(sup);
+    var res = metricTile("저항선", m.resistance, true);
+    if (res) grid.appendChild(res);
+    if (!grid.children.length) {
+      wrap.appendChild(el("p", "caption", "이 종목의 52주 가격·밸류에이션 지표는 확인되지 않았습니다."));
+    } else {
+      wrap.appendChild(grid);
+    }
+    if (m.source) wrap.appendChild(el("p", "metric-note", "출처: " + m.source + " · 기술적 추세·지지/저항은 공개 시세와 최근 고저점에서 정리한 참고값입니다."));
+    return wrap;
+  }
+
+  function pickDisclosuresBlock(p) {
+    var list = p.disclosures || [];
+    if (!list.length) return el("p", "caption", "최근 확인된 주요 공시가 없습니다.");
+    var ul = el("ul", "disc-list");
+    list.forEach(function (d) {
+      var li = el("li", "disc-item");
+      li.appendChild(el("time", "disc-date", String(d.date || "").replace(/-/g, ".")));
+      var box = el("div");
+      box.appendChild(el("p", "disc-title", d.title || ""));
+      if (d.detail) box.appendChild(el("p", "disc-detail", d.detail));
+      if (d.source) box.appendChild(el("p", "disc-source", "출처: " + d.source));
+      li.appendChild(box);
+      ul.appendChild(li);
+    });
+    return ul;
+  }
+
+  function pickEarningsBlock(p) {
+    var e = p.earningsCall;
+    if (!e) return el("p", "caption", "확인된 어닝콜·실적 요약이 없습니다.");
+    var box = el("div");
+    var meta = el("div", "earn-meta");
+    if (e.quarter) meta.appendChild(el("span", "earn-quarter", e.quarter));
+    if (e.date) meta.appendChild(el("span", "", e.date));
+    box.appendChild(meta);
+    if (e.summary) box.appendChild(el("p", "earn-summary", e.summary));
+    if ((e.points || []).length) box.appendChild(bulletList(e.points, "bl tight"));
+    if (e.source) box.appendChild(el("p", "disc-source", "출처: " + e.source));
+    return box;
+  }
+
+  function pickReportsBlock(p) {
+    var list = p.brokerReports || [];
+    if (!list.length) return el("p", "caption", "확인된 최신 증권사 리포트가 없습니다.");
+    var ul = el("ul", "report-list");
+    list.forEach(function (r) {
+      var li = el("li", "report-item");
+      li.appendChild(el("time", "disc-date", String(r.date || "").replace(/-/g, ".")));
+      var box = el("div");
+      var rh = el("div", "report-head");
+      rh.appendChild(el("span", "report-house", r.securities || ""));
+      if (r.opinion) rh.appendChild(el("span", "report-badge " + reportOpinionClass(r.opinion), r.opinion));
+      if (r.target) rh.appendChild(el("span", "report-target", "목표 " + r.target));
+      box.appendChild(rh);
+      if (r.title) box.appendChild(el("p", "report-title", "「" + r.title + "」"));
+      if (r.summary) box.appendChild(el("p", "disc-detail", r.summary));
+      if (r.source) box.appendChild(el("p", "report-source", "출처: " + r.source));
+      li.appendChild(box);
+      ul.appendChild(li);
+    });
+    return ul;
+  }
+
   function pickCard(p, periodLabel) {
     var card = el("details", "pick");
     var sumEl = el("summary", "pick-sum");
@@ -2892,16 +3406,22 @@ details[open] > summary .chev { transform: rotate(180deg); }
       if (p.levels.stop) lvLine.appendChild(el("span", "pick-lv-item down", "손절 " + p.levels.stop));
       sumEl.appendChild(lvLine);
     }
+    var flags = el("div", "pick-info-flags");
+    flags.appendChild(el("span", "pick-info-flag", "공시 " + (p.disclosures || []).length));
+    flags.appendChild(el("span", "pick-info-flag", "어닝콜"));
+    flags.appendChild(el("span", "pick-info-flag", "리포트 " + (p.brokerReports || []).length));
+    sumEl.appendChild(flags);
     card.appendChild(sumEl);
 
     var body = el("div", "pick-body");
 
+    // 1) 시세 · 대응전략
+    var strategyChildren = [];
     if (p.levels) {
       var lv = p.levels;
       var lvBox = el("section", "pick-levels");
       lvBox.appendChild(el("h5", "pane-label", "매입구간 · 분할비중 표"));
       var lvGrid = el("div", "lvl-grid");
-
       var addLevel = function (tone, tag, range, basis, splitArr) {
         if (!range) return;
         var hasSplit = splitArr && splitArr.length;
@@ -2925,9 +3445,8 @@ details[open] > summary .chev { transform: rotate(180deg); }
       addLevel("target", "목표", lv.target, lv.targetBasis, null);
       addLevel("stop", "손절", lv.stop, lv.stopBasis, null);
       lvBox.appendChild(lvGrid);
-      body.appendChild(lvBox);
+      strategyChildren.push(lvBox);
     }
-
     var duo = el("div", "duo");
     var buyPane = el("section", "pane buy");
     buyPane.appendChild(el("h5", "pane-label", "● 매수 근거"));
@@ -2940,24 +3459,32 @@ details[open] > summary .chev { transform: rotate(180deg); }
       buyPane.appendChild(bulletList(bullets(p.news, 100, 40), "tight"));
     }
     duo.appendChild(buyPane);
-
     var planPane = el("section", "pane plan");
     planPane.appendChild(el("h5", "pane-label", "● 대응 전략"));
     if (p.actionReason) planPane.appendChild(bulletList(bullets(p.actionReason, 100, 40), "tight"));
     duo.appendChild(planPane);
-    body.appendChild(duo);
-
+    strategyChildren.push(duo);
     if (p.risk) {
       var riskPane = el("section", "pane warn");
       riskPane.appendChild(el("h5", "pane-label", "▲ 핵심 리스크"));
       riskPane.appendChild(bulletList(bullets(p.risk, 100, 40), "tight"));
-      body.appendChild(riskPane);
+      strategyChildren.push(riskPane);
     }
-
     var metaBits = [];
     if (p.addedAt) metaBits.push("편입 " + p.addedAt);
     if (p.entryPrice) metaBits.push("기준가 " + p.entryPrice);
-    if (metaBits.length) body.appendChild(el("p", "pick-meta", metaBits.join(" · ")));
+    if (p.levels && p.levels.buy) metaBits.push("매입구간 " + p.levels.buy);
+    if (metaBits.length) strategyChildren.push(el("p", "pick-meta", metaBits.join(" · ")));
+    body.appendChild(pickMenu("📌 시세 · 대응전략", "목표/손절", strategyChildren));
+
+    // 2) Investing.com 핵심지표
+    body.appendChild(pickMenu("📊 Investing.com 핵심지표", "52주·밸류", [pickMetricsBlock(p)]));
+    // 3) 공시알림
+    body.appendChild(pickMenu("📢 공시알림", (p.disclosures || []).length + "건", [pickDisclosuresBlock(p)]));
+    // 4) 어닝콜 · 실적 요약
+    body.appendChild(pickMenu("🎙️ 어닝콜 · 실적 요약", p.earningsCall && p.earningsCall.quarter ? p.earningsCall.quarter : "실적", [pickEarningsBlock(p)]));
+    // 5) 증권사 리포트
+    body.appendChild(pickMenu("📑 증권사 리포트", (p.brokerReports || []).length + "건", [pickReportsBlock(p)]));
 
     card.appendChild(body);
     return card;
@@ -3040,7 +3567,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
       if (picks.asOf) pc.appendChild(el("p", "caption as-of", picks.asOf));
 
       var pickTabs = [
-        { id: "longTerm", label: "장기투자", list: picks.longTerm || [] },
+        { id: "longTerm", label: "장기", list: picks.longTerm || [] },
         { id: "swing", label: "스윙", list: picks.swing || [] },
         { id: "shortTerm", label: "단타", list: picks.shortTerm || [] }
       ];
