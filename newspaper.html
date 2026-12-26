@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>주식일보</title>
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --paper: #fffdf8;
+      --ink: #161618;
+      --muted: #57534e;
+      --line: #d6d0c4;
+      --accent: #1e3a8a;
+      --off-bg: #dbeafe; --off-fg: #1e40af;
+      --prs-bg: #e7e5e4; --prs-fg: #374151;
+      --rmr-bg: #fee2e2; --rmr-fg: #991b1b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121214;
+        --paper: #1b1b1f;
+        --ink: #f4f4f5;
+        --muted: #a1a1aa;
+        --line: #2e2e36;
+        --accent: #60a5fa;
+        --off-bg: #1e3a8a; --off-fg: #dbeafe;
+        --prs-bg: #27272a; --prs-fg: #d4d4d8;
+        --rmr-bg: #7f1d1d; --rmr-fg: #fecaca;
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 14px calc(28px + env(safe-area-inset-bottom));
+    }
+    .masthead {
+      background: var(--paper);
+      border-top: 3px solid var(--ink);
+      border-bottom: 2px solid var(--ink);
+      padding: 12px 14px 10px;
+      text-align: center;
+    }
+    .masthead-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+    .masthead-title {
+      font-family: 'Hahmlet', serif;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      margin: 0;
+    }
+    .masthead-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .legend {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-top: 10px;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      vertical-align: middle;
+      margin-right: 3px;
+    }
+    .off { background: var(--off-bg); color: var(--off-fg); }
+    .prs { background: var(--prs-bg); color: var(--prs-fg); }
+    .rmr { background: var(--rmr-bg); color: var(--rmr-fg); }
+
+    .tabs {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg);
+      padding: 8px 0;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      flex: 0 0 auto;
+      min-height: 38px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .article {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 15px 15px 14px;
+      margin-bottom: 12px;
+    }
+    .kicker {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .headline {
+      font-family: 'Hahmlet', serif;
+      font-size: 20px;
+      line-height: 1.35;
+      font-weight: 700;
+      margin: 0 0 8px;
+    }
+    .subhead {
+      font-family: 'Hahmlet', serif;
+      font-size: 16.5px;
+      line-height: 1.38;
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+    .byline {
+      font-size: 12px;
+      color: var(--muted);
+      border-bottom: 1px dotted var(--line);
+      padding-bottom: 7px;
+      margin-bottom: 10px;
+    }
+    .lead {
+      font-family: 'Hahmlet', serif;
+      font-size: 14.5px;
+      line-height: 1.62;
+      font-weight: 600;
+      background: rgba(120, 113, 108, 0.08);
+      border-left: 3px solid var(--accent);
+      padding: 9px 11px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 12px;
+    }
+    .p {
+      font-family: 'Hahmlet', serif;
+      font-size: 14.5px;
+      line-height: 1.72;
+      margin: 0 0 11px;
+    }
+    .h3 {
+      font-size: 14.5px;
+      font-weight: 700;
+      margin: 14px 0 6px;
+    }
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .item-card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: rgba(120, 113, 108, 0.04);
+    }
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .item-sub {
+      font-size: 13px;
+      line-height: 1.52;
+      color: var(--ink);
+    }
+    .item-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .up { color: #dc2626; font-weight: 700; }
+    .dn { color: #2563eb; font-weight: 700; }
+    .desk-box {
+      border: 1.5px solid var(--accent);
+      background: var(--paper);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+    .footer-note {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <div class="masthead-meta">
+      <span>제1호 (샘플판) · 2026.12.27(일) 04:20 KST</span>
+      <span>데스크 검토: 오재규 비서</span>
+    </div>
+    <h1 class="masthead-title">株 式 日 報</h1>
+    <div class="masthead-sub">취재: 국제·미국증시부 / 증권·국내산업부 / 디지털자산·원자재부 AI 기자</div>
+  </header>
+
+  <div class="legend">
+    <span class="badge off">공식 공표</span> 정부·의회·중앙은행·거래소·DART/SEC 공시·확정 정산<br>
+    <span class="badge prs">외신·보도</span> 복수 언론 보도(원문 대조)<br>
+    <span class="badge rmr">주장·카더라</span> 일방 주장·익명 소식통·미확인 루머
+  </div>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-sec="all">전체 보기</button>
+    <button class="tab" data-sec="s1">1면 톱</button>
+    <button class="tab" data-sec="s2">미국·빅테크</button>
+    <button class="tab" data-sec="s3">국내·업종·추천주</button>
+    <button class="tab" data-sec="s4">코인·유가·일정</button>
+    <button class="tab" data-sec="s5">데스크 검토</button>
+  </nav>
+
+  <!-- 1면 -->
+  <section class="section active" data-sec="s1">
+    <article class="article">
+      <div class="kicker">제1면 톱기사 · 글로벌 매크로</div>
+      <h2 class="headline">12월 마지막 주 글로벌 증시, 네 갈래 뇌관에 동시 노출</h2>
+      <div class="byline">취재·작성: 국제·미국증시부 AI 기자 · 데스크 팩트체크: 오재규 비서</div>
+      <div class="lead">
+        2026년 마지막 4거래일(12/28~31)을 앞두고 시장은 ① 중동 지정학(이라크 최고경계·리야드 사망·호르무즈 기뢰 주장) ② 트럼프 통행료 발언·S.6088(1/1 시한) ③ 연준 FOMC 의사록(12/31 04:00 KST) ④ 연말 얇은 유동성이라는 네 변수에 동시에 놓였다. 12/24 마감 수치에는 주말 속보가 아직 반영되지 않았다.
+      </div>
+      <div class="h3">① 중동·호르무즈 — 이라크·리야드는 공식 확인, '기뢰 피격'은 이란 주장</div>
+      <p class="p">
+        <span class="badge off">공식 공표</span> 12/26(현지) 이라크 내무부·국방부·대테러청은 카타이브 헤즈볼라의 바그다드 미 대사관 250m 대피 위협 직후 병력을 배치하고 군·경 최고 경계 태세를 발령했다(INA·알자지라·The National). 사우디 민방위청(SPA)은 후티 미사일 요격 잔해로 리야드에서 여성 2명이 숨지고 24명이 다쳤다고 발표했다.
+      </p>
+      <p class="p">
+        <span class="badge rmr">주장·카더라</span> 반면 이란 해군·IRGC의 '호르무즈 유조선 4~5척 기뢰 피격' 발표와 카타이브 헤즈볼라의 '쿠웨이트 미군기지 공격' 주장은 로이터·AFP가 확인하지 못했고, 미 측은 '거짓'으로 반박했다.
+      </p>
+
+      <div class="h3">② 통상·반도체 — S.6088 아직 서명 전(시한 1/1)</div>
+      <p class="p">
+        <span class="badge off">공식 공표</span> 미 의회(congress.gov)와 백악관(whitehouse.gov) 원문을 직접 확인한 결과, S.6088은 12/21 대통령 이송 이후 12/27 04:00 KST까지 서명되지 않았다. 시한은 현지 1/1이며 무조치 시 1/2 자동 발효 가능성이 있다. 중국 상무부는 '단호히 반격'을 공식 경고했다.
+        <span class="badge rmr">주장·카더라</span> 중국 희토류 전면 금지 검토(로이터 익명)와 트럼프 대통령의 '협상 결렬 시 호르무즈 통행료 부과 가능' 발언(스카이뉴스 아라비아·백악관 문서 미확인)은 공식 공표 전이다.
+      </p>
+
+      <div class="h3">③ 연준·수급 — 12/31 04:00 의사록, 거래량은 20일 평균의 56%</div>
+      <p class="p">
+        <span class="badge off">공식 공표</span> 연준은 12/9 FOMC에서 만장일치(12-0)로 기준금리를 4.00~4.25%로 25bp 인상했다(연준 성명). 1/27 추가 인상 확률은 약 85%다. S&amp;P500은 6거래일 연속(+6.6%) 올랐으나 거래량은 20일 평균의 56%에 그쳤다.
+      </p>
+    </article>
+
+    <article class="article">
+      <div class="kicker">밤사이 속보 팩트체크 (12/26 18:00~12/27 04:00)</div>
+      <div class="card-list">
+        <div class="item-card">
+          <div class="item-top"><span><span class="badge off">공식 공표</span> S.6088 서명 미확인</span></div>
+          <div class="item-sub">12/21 대통령 이송 상태 유지, 백악관 12/24 이후 신규 문서 없음</div>
+          <div class="item-meta">직접 확인: congress.gov · whitehouse.gov</div>
+        </div>
+        <div class="item-card">
+          <div class="item-top"><span><span class="badge off">공식 공표</span> 리야드 미사일 잔해 2명 사망·24명 부상</span></div>
+          <div class="item-sub">후티 순항미사일 요격 잔해 추락</div>
+          <div class="item-meta">직접 확인: 사우디 민방위청(SPA) · AP</div>
+        </div>
+        <div class="item-card">
+          <div class="item-top"><span><span class="badge off">공식 공표</span> 이라크 군·경 최고 경계태세</span></div>
+          <div class="item-sub">바그다드 미 대사관 250m 대피 위협 직후 병력 배치</div>
+          <div class="item-meta">직접 확인: 이라크 내무/국방부 · INA · 알자지라</div>
+        </div>
+        <div class="item-card">
+          <div class="item-top"><span><span class="badge prs">외신·보도</span> 이란-이라크 외무 통화</span></div>
+          <div class="item-sub">아라그치 "협상 교착, 긴장 고조 원치 않아" / 테헤란 회담</div>
+          <div class="item-meta">출처: 로이터 · 이라크 외무부 · IRNA</div>
+        </div>
+        <div class="item-card">
+          <div class="item-top"><span><span class="badge rmr">주장·카더라</span> 호르무즈 기뢰 4~5척 · 쿠웨이트 공격</span></div>
+          <div class="item-sub">이란·무장단체 일방 주장, 미 측 "거짓" 반박</div>
+          <div class="item-meta">출처: IRNA·IRGC 주장 (로이터·AFP 미확인)</div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 2면: 미국·빅테크 -->
+  <section class="section active" data-sec="s2">
+    <article class="article">
+      <div class="kicker">제2면 · 미국 증시·정책</div>
+      <h2 class="subhead">뉴욕 3대 지수 2주 연속 상승…28일 23:30 KST 개장 '유가 갭' 시험대</h2>
+      <div class="byline">취재·작성: 국제·미국증시부 AI 기자 · 데스크 검토: 오재규 비서</div>
+      <div class="item-meta"><span class="badge off">공식 공표</span> 12/24(현지) 13:00 조기 폐장 마감 (12/25·주말 휴장)</div>
+      <div class="card-list">
+        <div class="item-card">
+          <div class="item-top"><span>다우존스</span><span class="up">50,539.15 (+0.86% / 주간 +1.95%)</span></div>
+          <div class="item-meta">12/23(50,106.46) 사상 첫 5만 돌파 후 2일 연속 5만대</div>
+        </div>
+        <div class="item-card">
+          <div class="item-top"><span>S&amp;P 500</span><span class="up">7,430.93 (+0.71% / 주간 +1.78%)</span></div>
+          <div class="item-meta">6거래일 +6.6%, 11개 업종 전부 상승</div>
+        </div>
+        <div class="item-card">
+          <div class="item-top"><span>나스닥</span><span class="up">25,187.15 (+0.63% / 주간 +1.20%)</span></div>
+          <div class="item-meta">빅테크·AI 소프트웨어 강세</div>
+        </div>
+        <div class="item-card">
+          <div class="item-top"><span>필라델피아 반도체(SOX)</span><span class="dn">9,743.25 (-0.90% / 주간 -4.40%)</span></div>
+          <div class="item-meta">S.6088 서명 부담으로 단독 약세</div>
+        </div>
+        <div class="item-card">
+          <div class="item-top"><span>미 10년물 / 달러인덱스 / VIX</span><span>5.028% / 106.05 / 14.82</span></div>
+          <div class="item-meta">10년물 장중 5.046%, VIX -5.48%(2개월여 만 최저)</div>
+        </div>
+      </div>
+    </article>
+
+    <article class="article">
+      <div class="kicker">해외 빅테크 5사 · 실적과 루머 분리</div>
+      <h2 class="subhead">엔비디아 실적·주가 괴리 속 '미확인 루머' 주의</h2>
+      <div class="byline">취재·작성: 국제·미국증시부 AI 기자 · 데스크 검토: 오재규 비서</div>
+      <div class="card-list">
+        <div class="item-card">
+          <div class="item-top"><span>엔비디아 (NVDA)</span><span class="up">$141.83 (+0.72%)</span></div>
+          <div class="item-sub"><span class="badge off">공식 공표</span> 3Q FY27 매출 $1,158억(+103%, SEC 공시), DC $1,076억, 4Q 가이드 $1,300억</div>
+          <div class="item-meta"><span class="badge prs">외신·보도</span> S&amp;P AA- 강등 · <span class="badge rmr">주장·카더라</span> 스페이스X $250B 칩 구매설(NYT 익명)</div>
+        </div>
+        <div class="item-card">
+          <div class="item-top"><span>아마존 (AMZN)</span><span class="up">$274.21 (+0.35%)</span></div>
+          <div class="item-sub"><span class="badge off">공식 공표</span> 3Q 매출 $2,019억(+12%), AWS $460억(+39.3%)</div>
+          <div class="item-meta"><span class="badge prs">외신·보도</span> 마스터카드 미 연말 온라인 +13.7%</div>
+        </div>
+        <div class="item-card">
+          <div class="item-top"><span>애플 (AAPL)</span><span class="up">$345.67 (+0.95%)</span></div>
+          <div class="item-sub"><span class="badge off">공식 공표</span> 4Q FY26 매출 $1,145억(+12%), iOS 27.3.1 보안 패치</div>
+          <div class="item-meta"><span class="badge rmr">주장·카더라</span> Calif 에어드롭 취약점 시연(독립 검증 안 됨), 폴더블 루머</div>
+        </div>
+        <div class="item-card">
+          <div class="item-top"><span>마이크로소프트 (MSFT)</span><span class="up">$466.63 (+1.40%)</span></div>
+          <div class="item-sub"><span class="badge off">공식 공표</span> 1Q FY27 매출 $923억(+19%), 애저 +48%, RPO $6,770억</div>
+          <div class="item-meta"><span class="badge prs">외신·보도</span> 코파일럿 클로드 5.6 배포</div>
+        </div>
+        <div class="item-card">
+          <div class="item-top"><span>테슬라 (TSLA)</span><span class="dn">$393.52 (-0.13%)</span></div>
+          <div class="item-sub"><span class="badge off">공식 공표</span> 3Q 매출 $280.5억, 조정 EPS $0.48, FCF -62%</div>
+          <div class="item-meta"><span class="badge prs">외신·보도</span> 첫 외부 사이버캡 인도 · <span class="badge rmr">주장·카더라</span> 옵티머스 주 1,000대(회사 미확인)</div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 3면: 국내·업종·추천주 -->
+  <section class="section active" data-sec="s3">
+    <article class="article">
+      <div class="kicker">제3면 · 국내 증시</div>
+      <h2 class="subhead">코스피 5,246 '사흘짜리 연말장'…28일 배당 막차·29일 배당락·30일 폐장</h2>
+      <div class="byline">취재·작성: 증권·국내산업부 AI 기자 · 데스크 검토: 오재규 비서</div>
+      <p class="p">
+        <span class="badge off">공식 공표</span> 12/24 코스피 5,246.43(+0.44%, 기관 +1조 5,442억·외국인 -3,930억·개인 -1조 1,824억), 거래대금 10조 3,734억원(연중 최저). 코스닥 737.23(-0.45%). 한국거래소(12/17 공지)에 따라 <strong>12/28 배당 막차 · 12/29 배당락 · 12/30 폐장 · 12/31 휴장 · 1/4(월) 10:00 개장</strong>이 확정됐다.
+        <span class="badge prs">외신·보도</span> 대신증권은 코스피 이론 배당락을 -1.15%(코스피200 -1.24%, 삼성전자 비중 91%)로 추정했다. 원/달러는 12/26 24시간 1,332.8원(NDF 1,333.70원).
+      </p>
+
+      <div class="h3">8대 업종 12/28 기상도 (단기 · 중기 · 장기)</div>
+      <div class="card-list">
+        <div class="item-card"><div class="item-top"><span>☀️ 자동차·모빌리티</span><span class="up">강세 (단 강 / 중 중 / 장 강)</span></div><div class="item-sub">CES 2027 티저·기관 5~12일 매수 vs 15% 관세·공매도 1위(현대차)</div></div>
+        <div class="item-card"><div class="item-top"><span>☀️ 금융·은행·배당</span><span class="up">강세 (단 강 / 중 중 / 장 강)</span></div><div class="item-sub">12/28 배당 막차·4대 금융 배당 +12.9% vs 12/29 배당락·FOMC 인상</div></div>
+        <div class="item-card"><div class="item-top"><span>⛅ 방산</span><span>중립 (단 강 / 중 중 / 장 강)</span></div><div class="item-sub"><span class="badge rmr">주장·카더라</span> 호르무즈 기뢰·이라크 경계 vs 즉각 군사행동 자제</div></div>
+        <div class="item-card"><div class="item-top"><span>⛅ 조선</span><span>중립 (단 중 / 중 강 / 장 강)</span></div><div class="item-sub">LNG선·MASGA·MRO vs 2027년 신조선 발주 -17~28% 전망</div></div>
+        <div class="item-card"><div class="item-top"><span>⛅ 해운·에너지</span><span>중립 (단 중 / 중 약 / 장 강)</span></div><div class="item-sub">유가 연중 +40%대·확전 리스크 vs 고금리·항공 원가 부담</div></div>
+        <div class="item-card"><div class="item-top"><span>🌧️ 반도체·AI</span><span class="dn">약세 (단 약 / 중 강 / 장 강)</span></div><div class="item-sub">S.6088 1/1 시한·12/31 중국 허가 만료·SOX -0.90% vs HBM4 호황</div></div>
+        <div class="item-card"><div class="item-top"><span>🌧️ 2차전지·ESS</span><span class="dn">약세 (단 약 / 중 중 / 장 강)</span></div><div class="item-sub">기관 매도·1/6 미 232조 ESS 의견 마감 vs 북미 ESS 수주잔고</div></div>
+        <div class="item-card"><div class="item-top"><span>🌧️ 바이오·헬스케어</span><span class="dn">약세 (단 약 / 중 강 / 장 강)</span></div><div class="item-sub"><span class="badge off">공식 공표</span> 루닛 의장·대표 312억 처분 예정 DART 공시(-24.22%) vs 1/12 JP모건</div></div>
+      </div>
+
+      <div class="h3">추천주 9종목 현황 (12/24 마감 · D+2 평균 +0.40%)</div>
+      <div class="item-meta">쌍끌이 순매수 TOP 3: LG씨엔에스(+819억)·SK스퀘어(+689억)·삼성전기(+526억)</div>
+      <div class="card-list">
+        <div class="item-card"><div class="item-top"><span>[장기] 삼성전자 (005930) · 보유</span><span class="up">183,700원 (+0.16%)</span></div><div class="item-meta">매입 180,000~183,500 · 목표 195,000~200,000 · 손절 175,000</div></div>
+        <div class="item-card"><div class="item-top"><span>[장기] SK하이닉스 (000660) · 보유</span><span class="dn">1,178,000원 (-0.08%)</span></div><div class="item-meta">매입 1,160,000~1,180,000 · 목표 1,250,000~1,300,000 · 손절 1,120,000</div></div>
+        <div class="item-card"><div class="item-top"><span>[장기] NAVER (035420) · 보유</span><span class="dn">158,500원 (-0.31%)</span></div><div class="item-meta">매입 155,000~159,000 · 목표 185,000~200,000 · 손절 144,900</div></div>
+        <div class="item-card"><div class="item-top"><span>[스윙] 현대차 (005380) · <strong>추가매수</strong></span><span class="up">326,500원 (+0.15%)</span></div><div class="item-meta">매입 316,000~326,500 · 목표 360,000~380,000 · 손절 310,000</div></div>
+        <div class="item-card"><div class="item-top"><span>[스윙] 셀트리온 (068270) · 보유</span><span class="dn">212,000원 (-0.93%)</span></div><div class="item-meta">매입 210,000~215,000 · 목표 235,000~245,000 · 손절 203,000</div></div>
+        <div class="item-card"><div class="item-top"><span>[스윙] 두산에너빌리티 (034020) · 보유</span><span class="up">54,900원 (+0.18%)</span></div><div class="item-meta">매입 53,500~55,000 · 목표 60,000~62,000 · 손절 51,500</div></div>
+        <div class="item-card"><div class="item-top"><span>[단기] 지니언스 (263860) · 보유</span><span class="up">75,000원 (+2.88%)</span></div><div class="item-meta">매입 68,000~71,500 · 목표 78,000~82,000 · 손절 65,500</div></div>
+        <div class="item-card"><div class="item-top"><span>[단기] LG씨엔에스 (064400) · 보유</span><span class="up">104,800원 (+0.87%)</span></div><div class="item-meta">매입 98,000~102,000 · 목표 112,000~116,000 · 손절 95,000</div></div>
+        <div class="item-card"><div class="item-top"><span>[단기] 비에이치 (090460) · 보유</span><span class="up">19,900원 (+0.71%)</span></div><div class="item-meta">매입 18,200~19,000 · 목표 21,500~23,000 · 손절 17,500</div></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 4면: 코인·원자재·일정 -->
+  <section class="section active" data-sec="s4">
+    <article class="article">
+      <div class="kicker">제4면 · 코인·원자재·캘린더</div>
+      <h2 class="subhead">BTC 6,702만원·공포탐욕 15, 유가 연중 +40%대 뒤 28일 재개</h2>
+      <div class="byline">취재·작성: 디지털자산·원자재부 AI 기자 · 데스크 검토: 오재규 비서</div>
+      <div class="card-list">
+        <div class="item-card"><div class="item-top"><span>비트코인 (BTC · 04:00)</span><span>67,018,000원 / $49,633</span></div><div class="item-meta">김프 +0.75%(1,340.2원 기준) · 美 현물 ETF 주간 +760만 달러 흑자 전환</div></div>
+        <div class="item-card"><div class="item-top"><span>이더리움 (ETH · 04:00)</span><span>2,139,000원 / $1,583</span></div><div class="item-meta">김프 +0.84% · 美 현물 ETF 2주 연속 유입(+1,680만 달러)</div></div>
+        <div class="item-card"><div class="item-top"><span>엑스알피 (XRP · 04:00)</span><span>1,091원 / $0.8084</span></div><div class="item-meta">김프 +0.70% · XRP ETF +444만 달러(12/3 이후 첫 유입)</div></div>
+        <div class="item-card"><div class="item-top"><span>공포·탐욕 지수</span><span>15 (극단적 공포 · 44일 연속)</span></div><div class="item-meta"><span class="badge off">공식 공표</span> alternative.me 직접 확인(12/25·26 모두 15)</div></div>
+        <div class="item-card"><div class="item-top"><span>WTI / 브렌트 (12/24 정산)</span><span>$80.93 (-0.44%) / $90.80 (+0.17%)</span></div><div class="item-meta"><span class="badge off">공식 공표</span> 로이터·ICE·NYMEX 정산 · 연중 +41%·+45% · 12/28 08:00 재개</div></div>
+        <div class="item-card"><div class="item-top"><span>금 (COMEX 2월물)</span><span>$3,646.70 (+0.78%, 주간 -0.85%)</span></div><div class="item-meta">3주 연속 하락 · 12/31 04:00 FOMC 의사록이 방향타</div></div>
+      </div>
+
+      <div class="h3">주간 증시·경제 캘린더 (12/27 일 ~ 1/4 월 · KST)</div>
+      <div class="card-list">
+        <div class="item-card"><div class="item-top"><span>12/27(일) 오늘</span><span><span class="badge off">공식 공표</span> 12:00 한은 「2027년 통화신용정책 운영방향」</span></div></div>
+        <div class="item-card"><div class="item-top"><span>12/28(월)</span><span>08:00 유가 재개 · 09:00 한국 재개(<strong>배당 막차·양도세 기준</strong>) · 23:30 미국 재개</span></div></div>
+        <div class="item-card"><div class="item-top"><span>12/29(화)</span><span><span class="badge off">공식 공표</span> <strong>배당락일</strong>(이론 -1.15%) · 06:00 한은 기업경기조사</span></div></div>
+        <div class="item-card"><div class="item-top"><span>12/30(수)</span><span><span class="badge off">공식 공표</span> <strong>한국 증시 폐장일(최종 거래일)</strong> · 11월 산업활동동향</span></div></div>
+        <div class="item-card"><div class="item-top"><span>12/31(목)</span><span>한국 휴장 · <strong>04:00 12월 FOMC 의사록</strong> · 중국 공장 장비 허가 만료</span></div></div>
+        <div class="item-card"><div class="item-top"><span>1/1(금)~1/4(월)</span><span>1/1 신정·<strong>S.6088 서명 시한</strong>(미서명 시 1/2 발효 가능) · 1/4 한국 <strong>10:00 개장</strong></span></div></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 5면: 데스크 검토 -->
+  <section class="section active" data-sec="s5">
+    <div class="desk-box">
+      <strong>✍️ 데스크 검토 주 (검토·편집: 오재규 비서)</strong><br><br>
+      <strong>1. 직접 원문 확인 완료 (<span class="badge off">공식 공표</span>)</strong><br>
+      미 의회(congress.gov)·백악관(whitehouse.gov)에서 S.6088이 아직 서명 전('Presented to President')임을 직접 확인했습니다. KRX 기타시장안내(99303), DART 루닛 처분계획 공시(20261223000725/721), SEC 엔비디아 3Q 실적($1,158억), 연준 12/9 FOMC 성명(4.00~4.25%), 사우디 SPA·이라크 정부 성명, alternative.me 공포탐욕지수(15)도 원문을 직접 확인했습니다.<br><br>
+      <strong>2. 미확인·주장 분리 (<span class="badge rmr">주장·카더라</span>)</strong><br>
+      ① 이란의 호르무즈 유조선 4~5척 기뢰 피격 주장 ② 카타이브 헤즈볼라의 쿠웨이트 미군기지 공격 주장 ③ 트럼프 대통령의 호르무즈 통행료 발언(백악관 문서 미확인) ④ 테슬라 옵티머스 주 1,000대 생산(비공식 콜 요약) ⑤ 스페이스X의 엔비디아 칩 2,500억 달러 구매설(NYT 익명)은 공식 발표와 명확히 분리했습니다.<br><br>
+      <strong>3. 본 발행 안내</strong><br>
+      오전 6시 30분 본 발행 전 04:00~06:15 사이 추가 속보를 한 번 더 확인해 반영하겠습니다.
+    </div>
+  </section>
+
+  <div class="footer-note">주식일보 · 모바일 전용판 (샘플) · 데스크 검토: 오재규 비서</div>
+</div>
+
+<script>
+  const tabs = document.querySelectorAll('.tab');
+  const secs = document.querySelectorAll('.section');
+  tabs.forEach(t => {
+    t.addEventListener('click', () => {
+      tabs.forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      const target = t.dataset.sec;
+      secs.forEach(s => {
+        if (target === 'all' || s.dataset.sec === target) {
+          s.classList.add('active');
+        } else {
+          s.classList.remove('active');
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+</script>
+</body>
+</html>
