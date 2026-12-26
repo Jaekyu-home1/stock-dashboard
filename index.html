@@ -57,8 +57,8 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-html, body { max-width: 100%; overflow-x: hidden; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 64px; }
+html, body { max-width: 100%; overflow-x: hidden; overflow-x: clip; }
 body {
   margin: 0;
   background-color: var(--bg);
@@ -94,7 +94,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
   width: 100%;
   max-width: 1120px;
   margin: 0 auto;
-  padding: max(16px, env(safe-area-inset-top)) 14px calc(44px + env(safe-area-inset-bottom));
+  padding: max(16px, env(safe-area-inset-top)) 14px calc(88px + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -1623,6 +1623,138 @@ details[open] > summary .chev { transform: rotate(180deg); }
 .an-item .an-sub { margin-top: 3px; font-size: 12px; line-height: 1.55; color: var(--text); }
 .an-item .an-sub.dim { color: var(--quiet); }
 .chart-foot { font-size: 11.5px; line-height: 1.55; color: var(--quiet); }
+
+/* ---------- 빠른 메뉴: 상단 고정 빠른 메뉴바 + ☰ 전체 메뉴 시트 ---------- */
+.quick-nav {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: -4px -14px -4px;
+  padding: 7px 14px 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  background: rgba(11, 16, 32, 0.94);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+.quick-nav::-webkit-scrollbar { display: none; }
+@media (min-width: 760px) {
+  .quick-nav { margin-left: -24px; margin-right: -24px; padding-left: 24px; padding-right: 24px; }
+}
+.qnav-btn {
+  flex: none;
+  appearance: none;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out, transform 120ms ease-out;
+}
+.qnav-btn:hover { background: var(--surface-3); }
+.qnav-btn:active { transform: scale(0.97); }
+.qnav-btn.is-active, .qnav-btn[aria-current="true"] {
+  background: linear-gradient(180deg, #2E66FF, #2455E8);
+  border-color: #5B86FF;
+  color: #FFFFFF;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.quick-fab {
+  position: fixed;
+  right: 14px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 95;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 17px;
+  border: 1px solid #5B86FF;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #2E66FF, #1F4BD8);
+  color: #FFFFFF;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  box-shadow: 0 10px 24px rgba(3, 8, 24, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: transform 120ms ease-out, background-color 140ms ease-out;
+}
+.quick-fab:active { transform: scale(0.96); }
+@media (min-width: 760px) { .quick-fab { right: 24px; bottom: calc(24px + env(safe-area-inset-bottom)); } }
+
+.quick-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 96;
+  background: rgba(3, 6, 14, 0.66);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+.quick-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 97;
+  max-height: 86vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 8px 14px calc(18px + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--line-strong);
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -18px 44px rgba(0, 0, 0, 0.55);
+}
+@media (min-width: 560px) {
+  .quick-sheet { left: 50%; right: auto; width: min(560px, calc(100% - 32px)); transform: translateX(-50%); bottom: 16px; border: 1px solid var(--line-strong); border-radius: 18px; }
+}
+.quick-sheet-handle { width: 40px; height: 4px; margin: 0 auto 8px; border-radius: 999px; background: var(--line-strong); }
+.quick-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.quick-sheet-title { font-size: 17px; font-weight: 800; color: var(--bright); letter-spacing: -0.01em; }
+.quick-sheet-close { flex: none; width: 44px; height: 44px; appearance: none; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--text); font-size: 16px; font-weight: 700; }
+.quick-sheet-close:active { transform: scale(0.96); }
+.quick-sheet-hint { margin: 2px 0 10px; font-size: 12.5px; color: var(--quiet); }
+.quick-menu-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+@media (min-width: 560px) { .quick-menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.qmenu-card {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  appearance: none;
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--bright);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  text-align: left;
+  line-height: 1.35;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out, transform 120ms ease-out;
+}
+.qmenu-card:hover { background: var(--surface-3); border-color: var(--line-strong); }
+.qmenu-card:active { transform: scale(0.98); }
 </style>
 </head>
 <body>
@@ -1653,7 +1785,9 @@ details[open] > summary .chev { transform: rotate(180deg); }
     </div>
   </header>
 
-  <section class="ticker-card" aria-label="마켓 티커">
+  <nav class="quick-nav" id="quick-nav" aria-label="빠른 메뉴"></nav>
+
+  <section class="ticker-card" id="ticker-card" aria-label="마켓 티커">
     <div class="ticker-head">
       <div class="ticker-head-left">
         <span class="ticker-title">마켓 티커</span>
@@ -1668,7 +1802,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
     </div>
   </section>
 
-  <section class="card watch-card" aria-labelledby="watch-title">
+  <section class="card watch-card" id="watch-card" aria-labelledby="watch-title">
     <div class="watch-head">
       <h2 class="watch-title" id="watch-title">⭐ 내 관심종목</h2>
       <span class="watch-count" id="watch-count"></span>
@@ -1686,7 +1820,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
     <p class="watch-foot" id="watch-foot"></p>
   </section>
 
-  <section class="card cal-card" aria-labelledby="cal-title">
+  <section class="card cal-card" id="cal-card" aria-labelledby="cal-title">
     <div class="cal-head">
       <button type="button" class="cal-nav" id="cal-prev" aria-label="이전 주">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>
@@ -1730,6 +1864,18 @@ details[open] > summary .chev { transform: rotate(180deg); }
 
   <footer class="foot" id="foot"></footer>
 </main>
+
+<div class="quick-backdrop" id="quick-menu-backdrop" hidden></div>
+<div class="quick-sheet" id="quick-menu-sheet" role="dialog" aria-modal="true" aria-labelledby="quick-menu-title" hidden>
+  <div class="quick-sheet-handle" aria-hidden="true"></div>
+  <div class="quick-sheet-head">
+    <h2 class="quick-sheet-title" id="quick-menu-title">☰ 전체 메뉴</h2>
+    <button type="button" class="quick-sheet-close" id="quick-menu-close" aria-label="메뉴 닫기">✕</button>
+  </div>
+  <p class="quick-sheet-hint">누르면 시트가 닫히고 해당 위치로 바로 이동합니다.</p>
+  <div class="quick-menu-grid" id="quick-menu-grid"></div>
+</div>
+<button type="button" class="quick-fab" id="quick-menu-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="quick-menu-sheet">☰ 메뉴</button>
 
 <div class="chart-modal" id="chart-modal" hidden>
   <div class="chart-sheet" role="dialog" aria-modal="true" aria-labelledby="chart-title">
@@ -2326,7 +2472,10 @@ details[open] > summary .chev { transform: rotate(180deg); }
   }
 
   function openChartFor(chartKey) {
-    if (window.MARKET_CHART_VIEWER && chartKey) window.MARKET_CHART_VIEWER.open(chartKey);
+    if (!(window.MARKET_CHART_VIEWER && chartKey)) return;
+    lastChartKey = chartKey;
+    closeQuickMenu();
+    window.MARKET_CHART_VIEWER.open(chartKey);
   }
 
   function chartButton(chartKey, cls) {
@@ -3002,18 +3151,14 @@ details[open] > summary .chev { transform: rotate(180deg); }
 
   function setSection(id, doScroll) {
     state.section = id;
+    setQuickActive(id);
     var cur = findSession(state.sessionKey);
-    if (!cur) return;
-    renderSnapshot(cur);
-    if (doScroll) {
-      var panel = $("section-panel");
-      if (panel && typeof panel.getBoundingClientRect === "function" && typeof window.scrollTo === "function") {
-        try {
-          var y = panel.getBoundingClientRect().top + (window.pageYOffset || 0) - 8;
-          window.scrollTo(0, Math.max(0, y));
-        } catch (e) { /* noop */ }
-      }
+    if (!cur) {
+      if (doScroll) scrollToTarget($("day-panel"));
+      return;
     }
+    renderSnapshot(cur);
+    if (doScroll) scrollToTarget($("section-panel"));
   }
 
   function renderSection(session, container) {
@@ -4311,6 +4456,211 @@ details[open] > summary .chev { transform: rotate(180deg); }
   }
 
   /* ======================================================
+   * 빠른 메뉴: 상단 고정 빠른 메뉴바(#quick-nav) + ☰ 전체 메뉴 시트
+   * ====================================================== */
+  var QUICK_NAV_ITEMS = [
+    { id: "ticker", label: "📈 시세" },
+    { id: "watch", label: "⭐ 관심종목" },
+    { id: "calendar", label: "📅 달력" },
+    { id: "market", label: "① 시장·지표" },
+    { id: "news", label: "② 뉴스·코인" },
+    { id: "sectors", label: "③ 업종전망" },
+    { id: "flows", label: "④ 추천주·수급" },
+    { id: "schedule", label: "⑤ 일정·복기" },
+    { id: "chart", label: "📉 봉차트" }
+  ];
+  var QUICK_MENU_ITEMS = [
+    { id: "ticker", label: "📈 마켓 티커" },
+    { id: "watch", label: "⭐ 내 관심종목" },
+    { id: "calendar", label: "📅 주간/월간 달력" },
+    { id: "market", label: "① 시장·지표" },
+    { id: "news", label: "② 미국·코인 뉴스" },
+    { id: "sectors", label: "③ 업종 단·중·장기 전망" },
+    { id: "flows", label: "④ 수급·추천주 (공시/어닝/리포트)" },
+    { id: "schedule", label: "⑤ 일정·복기" },
+    { id: "chart", label: "📉 봉차트 열기" }
+  ];
+  var QUICK_SECTION_IDS = { market: true, news: true, sectors: true, flows: true, schedule: true };
+  var quickActive = "market";
+  var quickMenuOpen = false;
+  var lastChartKey = null;
+  var quickScrollPending = false;
+
+  function stickyBarHeight() {
+    var nav = $("quick-nav");
+    if (nav && typeof nav.getBoundingClientRect === "function") {
+      try {
+        var r = nav.getBoundingClientRect();
+        if (r && r.height) return r.height;
+      } catch (e) { /* noop */ }
+    }
+    return 0;
+  }
+
+  function scrollToTarget(node, focusEl) {
+    if (node && typeof node.getBoundingClientRect === "function" && typeof window.scrollTo === "function") {
+      try {
+        var y = node.getBoundingClientRect().top + (window.pageYOffset || 0) - stickyBarHeight() - 8;
+        y = Math.max(0, y);
+        try { window.scrollTo({ top: y, behavior: "smooth" }); }
+        catch (e1) { window.scrollTo(0, y); }
+      } catch (e2) { /* noop */ }
+    }
+    if (focusEl && typeof focusEl.focus === "function") {
+      try { focusEl.focus({ preventScroll: true }); }
+      catch (e3) { try { focusEl.focus(); } catch (e4) { /* noop */ } }
+    }
+  }
+
+  function buildQuickNav() {
+    var nav = $("quick-nav");
+    if (nav) {
+      clear(nav);
+      QUICK_NAV_ITEMS.forEach(function (it) {
+        var b = el("button", "qnav-btn" + (it.id === quickActive ? " is-active" : ""), it.label);
+        b.type = "button";
+        b.dataset.qnav = it.id;
+        b.setAttribute("aria-current", it.id === quickActive ? "true" : "false");
+        b.addEventListener("click", function () { quickGo(it.id); });
+        nav.appendChild(b);
+      });
+    }
+    var grid = $("quick-menu-grid");
+    if (grid) {
+      clear(grid);
+      QUICK_MENU_ITEMS.forEach(function (it) {
+        var c = el("button", "qmenu-card", it.label);
+        c.type = "button";
+        c.dataset.qmenu = it.id;
+        c.addEventListener("click", function () { quickGo(it.id); });
+        grid.appendChild(c);
+      });
+    }
+  }
+
+  function setQuickActive(id) {
+    if (id !== "ticker" && id !== "watch" && id !== "calendar" && id !== "chart" && !QUICK_SECTION_IDS[id]) return;
+    var changed = quickActive !== id;
+    quickActive = id;
+    var nav = $("quick-nav");
+    if (!nav || !nav.children) return;
+    for (var i = 0; i < nav.children.length; i++) {
+      var b = nav.children[i];
+      var on = !!(b.dataset && b.dataset.qnav === id);
+      b.className = "qnav-btn" + (on ? " is-active" : "");
+      b.setAttribute("aria-current", on ? "true" : "false");
+      if (on && changed && typeof b.scrollIntoView === "function") {
+        try { b.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); }
+        catch (e) { /* noop */ }
+      }
+    }
+  }
+
+  function syncQuickNavToScroll() {
+    if (quickMenuOpen) return;
+    var dp = $("day-panel");
+    if (!dp || typeof dp.getBoundingClientRect !== "function") return;
+    var line = stickyBarHeight() + 12;
+    var dpTop = dp.getBoundingClientRect().top;
+    if (dpTop > line + 24) {
+      var pick = "ticker";
+      var zones = [["ticker", "ticker-card"], ["watch", "watch-card"], ["calendar", "cal-card"]];
+      for (var i = 0; i < zones.length; i++) {
+        var n = $(zones[i][1]);
+        if (n && typeof n.getBoundingClientRect === "function" && n.getBoundingClientRect().top <= line + 120) pick = zones[i][0];
+      }
+      setQuickActive(pick);
+    } else {
+      setQuickActive(state.section);
+    }
+  }
+
+  function onQuickScroll() {
+    if (quickScrollPending) return;
+    quickScrollPending = true;
+    var run = function () { quickScrollPending = false; syncQuickNavToScroll(); };
+    if (typeof window.requestAnimationFrame === "function") window.requestAnimationFrame(run);
+    else run();
+  }
+
+  function defaultChartKey() {
+    var ids = watchIds();
+    if (ids && ids.length) return ids[0];
+    return "kospi";
+  }
+
+  function quickGo(id) {
+    closeQuickMenu();
+    if (id === "chart") {
+      openChartFor(lastChartKey || defaultChartKey());
+      return;
+    }
+    if (id === "ticker") {
+      setQuickActive("ticker");
+      scrollToTarget($("ticker-card"));
+      return;
+    }
+    if (id === "watch") {
+      setQuickActive("watch");
+      scrollToTarget($("watch-card"), $("watch-search"));
+      return;
+    }
+    if (id === "calendar") {
+      setQuickActive("calendar");
+      scrollToTarget($("cal-card"));
+      return;
+    }
+    if (QUICK_SECTION_IDS[id]) setSection(id, true);
+  }
+
+  function setQuickMenu(open) {
+    var sheet = $("quick-menu-sheet");
+    var back = $("quick-menu-backdrop");
+    var btn = $("quick-menu-btn");
+    var was = quickMenuOpen;
+    quickMenuOpen = !!open;
+    if (sheet) { if (quickMenuOpen) sheet.removeAttribute("hidden"); else sheet.setAttribute("hidden", ""); }
+    if (back) { if (quickMenuOpen) back.removeAttribute("hidden"); else back.setAttribute("hidden", ""); }
+    if (btn) btn.setAttribute("aria-expanded", quickMenuOpen ? "true" : "false");
+    var chartOpen = !!(window.MARKET_CHART_VIEWER && window.MARKET_CHART_VIEWER.isOpen && window.MARKET_CHART_VIEWER.isOpen());
+    if (document.body && document.body.style) document.body.style.overflow = (quickMenuOpen || chartOpen) ? "hidden" : "";
+    if (quickMenuOpen) {
+      var closeBtn = $("quick-menu-close");
+      if (closeBtn && typeof closeBtn.focus === "function") {
+        try { closeBtn.focus({ preventScroll: true }); } catch (e) { /* noop */ }
+      }
+    } else if (was && btn && typeof btn.focus === "function") {
+      try { btn.focus({ preventScroll: true }); } catch (e2) { /* noop */ }
+    }
+  }
+
+  function closeQuickMenu() {
+    if (quickMenuOpen) setQuickMenu(false);
+  }
+
+  function bindQuickMenu() {
+    buildQuickNav();
+    var btn = $("quick-menu-btn");
+    if (btn) btn.addEventListener("click", function () { setQuickMenu(!quickMenuOpen); });
+    var back = $("quick-menu-backdrop");
+    if (back) back.addEventListener("click", function () { setQuickMenu(false); });
+    var closeBtn = $("quick-menu-close");
+    if (closeBtn) closeBtn.addEventListener("click", function () { setQuickMenu(false); });
+    if (typeof document.addEventListener === "function") {
+      document.addEventListener("keydown", function (ev) {
+        if (!quickMenuOpen) return;
+        if (ev && (ev.key === "Escape" || ev.keyCode === 27)) {
+          setQuickMenu(false);
+          if (ev.preventDefault) ev.preventDefault();
+        }
+      });
+    }
+    if (typeof window.addEventListener === "function") {
+      window.addEventListener("scroll", onQuickScroll, { passive: true });
+    }
+  }
+
+  /* ======================================================
    * 초기화
    * ====================================================== */
   var upd = $("updated");
@@ -4356,8 +4706,11 @@ details[open] > summary .chev { transform: rotate(180deg); }
   renderWatchList();
   renderWatchResults();
 
+  bindQuickMenu();
+  setQuickMenu(false);
   renderCalendar();
   renderDay();
+  syncQuickNavToScroll();
 })();
 </script>
 </body>
