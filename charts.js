@@ -25,6 +25,9 @@
   }
 
   var SYMS = CD.symbols;
+  // 표시 순서: charts-data.js의 order(수집 유니버스 순서). 없으면 객체 키 순서.
+  // (한국 종목 코드 중 0으로 시작하지 않는 105560·207940·263860·373220은 JS 객체 키 순서에서 앞으로 튀므로 order를 쓴다)
+  var SYMBOL_ORDER = (CD.order && CD.order.length) ? CD.order.filter(function (id) { return !!SYMS[id]; }) : Object.keys(SYMS);
   var GROUP_LABEL = { index: "시장·지수", crypto: "코인", kr: "한국종목", us: "미국종목" };
   var GROUP_ORDER = ["index", "crypto", "kr", "us"];
   var PROVIDER_LABEL = { naver: "Naver Finance", cnbc: "CNBC", coinbase: "Coinbase", stockanalysis: "stockanalysis.com" };
@@ -105,6 +108,89 @@
     try { if (typeof localStorage !== "undefined" && localStorage) localStorage.setItem(k, v); } catch (e) { /* ignore */ }
   }
 
+  /* ======================================================
+   * ⭐ 관심종목 공유 저장소 (localStorage us_kr_watchlist_v1)
+   *   - 값: 심볼 id 배열 JSON (기본은 비어 있음 — 페이지가 로드 때 쓰지 않는다)
+   *   - 페이지(index.html)는 window.MARKET_WATCHLIST 로 읽고 구독한다
+   * ====================================================== */
+  var WATCH_KEY = "us_kr_watchlist_v1";
+  var watchSubs = [];
+
+  function readWatchlist() {
+    var raw = lsGet(WATCH_KEY);
+    if (!raw) return [];
+    var arr;
+    try { arr = JSON.parse(raw); } catch (e) { return []; }
+    if (!arr || Object.prototype.toString.call(arr) !== "[object Array]") return [];
+    var out = [];
+    for (var i = 0; i < arr.length; i++) {
+      var id = String(arr[i]);
+      if (SYMS[id] && out.indexOf(id) < 0) out.push(id);
+    }
+    return out;
+  }
+
+  function notifyWatch(arr) {
+    for (var i = 0; i < watchSubs.length; i++) {
+      try { watchSubs[i](arr); } catch (e) { /* ignore */ }
+    }
+  }
+
+  function writeWatchlist(arr) {
+    lsSet(WATCH_KEY, JSON.stringify(arr));
+    notifyWatch(arr);
+  }
+
+  function watchHas(key) { return readWatchlist().indexOf(key) >= 0; }
+
+  function watchAdd(key) {
+    if (!SYMS[key]) return false;
+    var arr = readWatchlist();
+    if (arr.indexOf(key) < 0) {
+      arr.push(key);
+      writeWatchlist(arr);
+    }
+    return true;
+  }
+
+  function watchRemove(key) {
+    var arr = readWatchlist(), idx = arr.indexOf(key);
+    if (idx < 0) return false;
+    arr.splice(idx, 1);
+    writeWatchlist(arr);
+    return true;
+  }
+
+  function watchToggle(key) {
+    if (!SYMS[key]) return false;
+    if (watchHas(key)) { watchRemove(key); return false; }
+    watchAdd(key);
+    return true;
+  }
+
+  function renderWatchToggle() {
+    var btn = $("chart-watch");
+    if (!btn) return;
+    var on = !!(state.key && watchHas(state.key));
+    var name = state.key && SYMS[state.key] ? SYMS[state.key].name : "";
+    btn.className = "chart-watch-btn" + (on ? " is-on" : "");
+    btn.textContent = on ? "★ 관심종목 해제" : "⭐ 관심종목 추가";
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.setAttribute("aria-label", (name ? name + " " : "") + (on ? "관심종목에서 해제" : "관심종목에 추가"));
+  }
+
+  watchSubs.push(function () { renderWatchToggle(); });
+
+  window.MARKET_WATCHLIST = {
+    key: WATCH_KEY,
+    list: readWatchlist,
+    has: watchHas,
+    add: watchAdd,
+    remove: watchRemove,
+    toggle: watchToggle,
+    subscribe: function (fn) { if (typeof fn === "function") watchSubs.push(fn); }
+  };
+
   function fmtNum(v, dec) {
     if (v === null || v === undefined || !isFinite(v)) return "–";
     var d = dec === undefined ? 2 : dec;
@@ -158,9 +244,11 @@
   }
 
   function symbolIds(group) {
-    var ids = Object.keys(SYMS), out = [];
-    for (var i = 0; i < ids.length; i++) {
-      if (!group || SYMS[ids[i]].group === group) out.push(ids[i]);
+    var out = [];
+    for (var i = 0; i < SYMBOL_ORDER.length; i++) {
+      var id = SYMBOL_ORDER[i];
+      if (!SYMS[id]) continue;
+      if (!group || SYMS[id].group === group) out.push(id);
     }
     return out;
   }
@@ -1615,6 +1703,7 @@
     state.count = clamp(state.count, Math.min(TF_MIN, n), n);
     state.start = clamp(state.start, 0, Math.max(0, n - state.count));
     renderHeader();
+    renderWatchToggle();
     renderControls();
     renderChips();
     renderLegend();
@@ -1688,6 +1777,7 @@
       customRefs: custom.map(function (c) { return { id: c.id, p: c.p, m: c.m }; }),
       subpanels: enabledSubs(),
       overlays: enabledOverlays(),
+      watch: state.key ? watchHas(state.key) : false,
       analysis: an
     };
   }
@@ -1733,6 +1823,8 @@
     }
     var closeBtn = $("chart-close");
     if (closeBtn) closeBtn.addEventListener("click", function () { closeChart(); });
+    var watchBtn = $("chart-watch");
+    if (watchBtn) watchBtn.addEventListener("click", function () { if (state.key) watchToggle(state.key); });
 
     var logBtn = $("chart-log");
     if (logBtn) logBtn.addEventListener("click", function () { toggleLog(); });
@@ -1914,6 +2006,8 @@
     removeCompare: removeCompare,
     addRefLine: addRefLine,
     removeRefLine: removeRefLine,
+    toggleWatch: function (key) { return watchToggle(key || state.key); },
+    watchlist: function () { return readWatchlist(); },
     zoom: function (factor) { setCount(Math.round(state.count * factor), state.start); return state.count; },
     pan: function (bars) { setStart(state.start + bars); return state.start; },
     hoverBar: hoverBar,
