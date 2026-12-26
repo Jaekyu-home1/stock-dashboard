@@ -1514,14 +1514,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
 .broker-market-view { font-size: 13.5px; font-weight: 700; line-height: 1.5; color: var(--accent-ink); }
 .broker-market-title { font-size: 14px; line-height: 1.55; color: var(--text); }
 
-/* ---------- 봉차트(티커 클릭 → 캔들·보조지표·비교·기준선) ---------- */
-.tkr.is-chartable { cursor: pointer; position: relative; -webkit-tap-highlight-color: transparent; }
-.tkr-top .tkr-sym { flex: none; }
-.tkr-top .tkr-name { flex: 1 1 auto; min-width: 0; }
-.tkr.is-chartable:hover { background: rgba(56, 189, 248, 0.07); }
-.tkr.is-chartable:active { background: rgba(56, 189, 248, 0.14); }
-.tkr.is-chartable:focus-visible { outline: 2px solid var(--accent-2); outline-offset: -2px; }
-.tkr-chart-hint { order: 4; margin-left: auto; flex: none; font-size: 9.5px; font-weight: 800; letter-spacing: 0.04em; color: var(--accent-2); border: 1px solid rgba(56, 189, 248, 0.36); border-radius: 5px; padding: 0 4px; line-height: 1.6; white-space: nowrap; }
+/* ---------- 봉차트(관심종목·추천주·어닝콜·☰ 메뉴 → 캔들·보조지표·비교·기준선) ---------- */
 .chart-link-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 40px; padding: 4px 9px; border: 1px solid rgba(56, 189, 248, 0.42); border-radius: 8px; background: rgba(56, 189, 248, 0.10); color: var(--accent-ink); font-size: 12px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
 .chart-link-btn:hover { background: rgba(56, 189, 248, 0.2); }
 .chart-link-btn:active { transform: scale(0.97); }
@@ -1624,55 +1617,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
 .an-item .an-sub.dim { color: var(--quiet); }
 .chart-foot { font-size: 11.5px; line-height: 1.55; color: var(--quiet); }
 
-/* ---------- 빠른 메뉴: 상단 고정 빠른 메뉴바 + ☰ 전체 메뉴 시트 ---------- */
-.quick-nav {
-  position: sticky;
-  top: 0;
-  z-index: 90;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin: -4px -14px -4px;
-  padding: 7px 14px 8px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-  background: rgba(11, 16, 32, 0.94);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--line);
-  min-width: 0;
-}
-.quick-nav::-webkit-scrollbar { display: none; }
-@media (min-width: 760px) {
-  .quick-nav { margin-left: -24px; margin-right: -24px; padding-left: 24px; padding-right: 24px; }
-}
-.qnav-btn {
-  flex: none;
-  appearance: none;
-  min-height: 44px;
-  padding: 0 13px;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--text);
-  font: inherit;
-  font-size: 13.5px;
-  font-weight: 700;
-  line-height: 1.2;
-  white-space: nowrap;
-  transition: background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out, transform 120ms ease-out;
-}
-.qnav-btn:hover { background: var(--surface-3); }
-.qnav-btn:active { transform: scale(0.97); }
-.qnav-btn.is-active, .qnav-btn[aria-current="true"] {
-  background: linear-gradient(180deg, #2E66FF, #2455E8);
-  border-color: #5B86FF;
-  color: #FFFFFF;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-}
-
+/* ---------- ☰ 전체 메뉴 시트 ---------- */
 .quick-fab {
   position: fixed;
   right: 14px;
@@ -1785,8 +1730,6 @@ details[open] > summary .chev { transform: rotate(180deg); }
     </div>
   </header>
 
-  <nav class="quick-nav" id="quick-nav" aria-label="빠른 메뉴"></nav>
-
   <section class="ticker-card" id="ticker-card" aria-label="마켓 티커">
     <div class="ticker-head">
       <div class="ticker-head-left">
@@ -1844,7 +1787,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
     <div id="snapshot"></div>
   </section>
 
-  <!-- ⭐ 내 관심종목: ④ 수급·추천주 탭 패널 맨 위로 이동되며, 다른 탭을 보는 동안에는 이 숨김 보관소에 머문다 -->
+  <!-- ⭐ 관심종목: ⭐ 관심종목 탭 패널에 붙으며, 다른 탭을 보는 동안에는 이 숨김 보관소에 머문다 -->
   <div id="watch-parking" hidden>
     <section class="card watch-card" id="watch-card" aria-labelledby="watch-title">
       <div class="watch-head">
@@ -1964,7 +1907,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
   function $(id) { return document.getElementById(id); }
 
   /* ======================================================
-   * ⭐ 내 관심종목 카드: ④ 수급·추천주 탭 패널 맨 위에만 붙는다.
+   * ⭐ 내 관심종목 카드: ⭐ 관심종목 탭 패널에만 붙는다.
    *   다른 탭을 보는 동안에는 숨김 보관소(#watch-parking)에 머문다.
    * ====================================================== */
   var watchCardEl = $("watch-card");
@@ -2440,7 +2383,8 @@ details[open] > summary .chev { transform: rotate(180deg); }
     { id: "news", label: "② 미국 뉴스" },
     { id: "sectors", label: "③ 업종 전망" },
     { id: "flows", label: "④ 수급·추천주" },
-    { id: "schedule", label: "⑤ 일정·복기" }
+    { id: "schedule", label: "⑤ 일정·복기" },
+    { id: "watch", label: "⭐ 관심종목" }
   ];
 
   /* ======================================================
@@ -2474,13 +2418,6 @@ details[open] > summary .chev { transform: rotate(180deg); }
     return !!(x && (x.marketClosed === true || x.status === "휴장" || x.closed === true));
   }
 
-  function chartSymOfValue(v) {
-    var ch = window.MARKET_CHARTS;
-    if (!ch || !ch.symbols || v === undefined || v === null) return null;
-    var id = String(v).toLowerCase();
-    return ch.symbols[id] ? id : null;
-  }
-
   function chartKeyByCode(code) {
     var ch = window.MARKET_CHARTS;
     if (!ch || !ch.symbols || !code) return null;
@@ -2496,7 +2433,6 @@ details[open] > summary .chev { transform: rotate(180deg); }
 
   function openChartFor(chartKey) {
     if (!(window.MARKET_CHART_VIEWER && chartKey)) return;
-    lastChartKey = chartKey;
     closeQuickMenu();
     window.MARKET_CHART_VIEWER.open(chartKey);
   }
@@ -2514,7 +2450,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
     return btn;
   }
 
-  function tickerCell(sym, name, x, extraClass, chartKey) {
+  function tickerCell(sym, name, x, extraClass) {
     var closed = isClosedMarket(x);
     var chg = typeof x.change === "number" ? x.change : 0;
     var tone = toneNum(chg);
@@ -2526,23 +2462,6 @@ details[open] > summary .chev { transform: rotate(180deg); }
     top.appendChild(el("span", "tkr-sym", sym));
     top.appendChild(el("span", "tkr-name", name || x.name || ""));
     if (closed) top.appendChild(el("span", "closed-badge", "휴장"));
-    var ck = chartSymOfValue(chartKey);
-    if (ck) {
-      top.appendChild(el("span", "tkr-chart-hint", "차트"));
-      cell.className += " is-chartable";
-      cell.dataset.chart = ck;
-      cell.setAttribute("role", "button");
-      cell.setAttribute("tabindex", "0");
-      cell.setAttribute("aria-label", cell.getAttribute("aria-label") + " — 탭하면 봉차트");
-      cell.addEventListener("click", function () { openChartFor(ck); });
-      cell.addEventListener("keydown", function (ev) {
-        var k = ev && (ev.key || ev.keyCode);
-        if (k === "Enter" || k === " " || k === 32 || k === "Spacebar") {
-          if (ev && ev.preventDefault) ev.preventDefault();
-          openChartFor(ck);
-        }
-      });
-    }
     cell.appendChild(top);
     var row = el("span", "tkr-row");
     var val = el("span", "tkr-val", x.value);
@@ -2563,7 +2482,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
     clear(ctrack);
     var coins = (snap && snap.cryptoTickers) || [];
     coins.forEach(function (c) {
-      ctrack.appendChild(tickerCell(c.symbol || c.sym || String(c.id || "").toUpperCase(), c.name || "", c, "is-crypto", String(c.id || "").toLowerCase()));
+      ctrack.appendChild(tickerCell(c.symbol || c.sym || String(c.id || "").toUpperCase(), c.name || "", c, "is-crypto"));
     });
     if (!coins.length) ctrack.appendChild(el("span", "tkr-empty", "이 회차에는 코인 시세가 없습니다."));
     if (toggle) toggle.disabled = !coins.length;
@@ -2608,7 +2527,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
         if (closedHint) merged.marketClosed = true;
       }
       if (isClosedMarket(merged)) closedN += 1;
-      track.appendChild(tickerCell(t.sym, t.name, merged, "", t.id));
+      track.appendChild(tickerCell(t.sym, t.name, merged, ""));
       shown += 1;
     });
     if (asof) asof.textContent = (session ? session.time + " 회차" : "최신") + " 기준" + (closedN ? " · 휴장 " + closedN : "");
@@ -3155,6 +3074,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
     snapBox.appendChild(meta);
 
     var seg = el("div", "seg");
+    seg.id = "section-tabs";
     seg.setAttribute("role", "tablist");
     seg.setAttribute("aria-label", "당일 자료 구분");
     SECTIONS.forEach(function (sec) {
@@ -3173,17 +3093,16 @@ details[open] > summary .chev { transform: rotate(180deg); }
     renderSection(session, panel);
   }
 
-  function setSection(id, doScroll) {
+  function setSection(id, doScroll, focusEl) {
     state.section = id;
-    setQuickActive(id);
     var cur = findSession(state.sessionKey);
     if (!cur) {
       parkWatchCard();
-      if (doScroll) scrollToTarget($("day-panel"));
+      if (doScroll) scrollToTarget($("day-panel"), focusEl);
       return;
     }
     renderSnapshot(cur);
-    if (doScroll) scrollToTarget($("section-panel"));
+    if (doScroll) scrollToTarget($("section-panel"), focusEl);
   }
 
   function renderSection(session, container) {
@@ -3193,8 +3112,9 @@ details[open] > summary .chev { transform: rotate(180deg); }
     } else if (state.section === "sectors") {
       buildSectors(snap, container);
     } else if (state.section === "flows") {
-      mountWatchCard(container);
       container.appendChild(buildFlows(snap));
+    } else if (state.section === "watch") {
+      mountWatchCard(container);
     } else if (state.section === "schedule") {
       container.appendChild(buildSchedule(snap, session));
     } else {
@@ -4482,51 +4402,26 @@ details[open] > summary .chev { transform: rotate(180deg); }
   }
 
   /* ======================================================
-   * 빠른 메뉴: 상단 고정 빠른 메뉴바(#quick-nav) + ☰ 전체 메뉴 시트
+   * ☰ 전체 메뉴 시트
    * ====================================================== */
-  var QUICK_NAV_ITEMS = [
-    { id: "ticker", label: "📈 시세" },
-    { id: "watch", label: "⭐ 관심종목" },
-    { id: "calendar", label: "📅 달력" },
-    { id: "market", label: "① 시장·지표" },
-    { id: "news", label: "② 뉴스·코인" },
-    { id: "sectors", label: "③ 업종전망" },
-    { id: "flows", label: "④ 추천주·수급" },
-    { id: "schedule", label: "⑤ 일정·복기" },
-    { id: "chart", label: "📉 봉차트" }
-  ];
   var QUICK_MENU_ITEMS = [
     { id: "ticker", label: "📈 마켓 티커" },
-    { id: "watch", label: "⭐ 내 관심종목" },
     { id: "calendar", label: "📅 주간/월간 달력" },
     { id: "market", label: "① 시장·지표" },
     { id: "news", label: "② 미국·코인 뉴스" },
     { id: "sectors", label: "③ 업종 단·중·장기 전망" },
     { id: "flows", label: "④ 수급·추천주 (공시/어닝/리포트)" },
     { id: "schedule", label: "⑤ 일정·복기" },
+    { id: "watch", label: "⭐ 관심종목" },
     { id: "chart", label: "📉 봉차트 열기" }
   ];
-  var QUICK_SECTION_IDS = { market: true, news: true, sectors: true, flows: true, schedule: true };
-  var quickActive = "market";
+  var QUICK_SECTION_IDS = { market: true, news: true, sectors: true, flows: true, schedule: true, watch: true };
   var quickMenuOpen = false;
-  var lastChartKey = null;
-  var quickScrollPending = false;
-
-  function stickyBarHeight() {
-    var nav = $("quick-nav");
-    if (nav && typeof nav.getBoundingClientRect === "function") {
-      try {
-        var r = nav.getBoundingClientRect();
-        if (r && r.height) return r.height;
-      } catch (e) { /* noop */ }
-    }
-    return 0;
-  }
 
   function scrollToTarget(node, focusEl) {
     if (node && typeof node.getBoundingClientRect === "function" && typeof window.scrollTo === "function") {
       try {
-        var y = node.getBoundingClientRect().top + (window.pageYOffset || 0) - stickyBarHeight() - 8;
+        var y = node.getBoundingClientRect().top + (window.pageYOffset || 0) - 8;
         y = Math.max(0, y);
         try { window.scrollTo({ top: y, behavior: "smooth" }); }
         catch (e1) { window.scrollTo(0, y); }
@@ -4538,19 +4433,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
     }
   }
 
-  function buildQuickNav() {
-    var nav = $("quick-nav");
-    if (nav) {
-      clear(nav);
-      QUICK_NAV_ITEMS.forEach(function (it) {
-        var b = el("button", "qnav-btn" + (it.id === quickActive ? " is-active" : ""), it.label);
-        b.type = "button";
-        b.dataset.qnav = it.id;
-        b.setAttribute("aria-current", it.id === quickActive ? "true" : "false");
-        b.addEventListener("click", function () { quickGo(it.id); });
-        nav.appendChild(b);
-      });
-    }
+  function buildQuickMenu() {
     var grid = $("quick-menu-grid");
     if (grid) {
       clear(grid);
@@ -4564,85 +4447,38 @@ details[open] > summary .chev { transform: rotate(180deg); }
     }
   }
 
-  function setQuickActive(id) {
-    if (id !== "ticker" && id !== "watch" && id !== "calendar" && id !== "chart" && !QUICK_SECTION_IDS[id]) return;
-    var changed = quickActive !== id;
-    quickActive = id;
-    var nav = $("quick-nav");
-    if (!nav || !nav.children) return;
-    for (var i = 0; i < nav.children.length; i++) {
-      var b = nav.children[i];
-      var on = !!(b.dataset && b.dataset.qnav === id);
-      b.className = "qnav-btn" + (on ? " is-active" : "");
-      b.setAttribute("aria-current", on ? "true" : "false");
-      if (on && changed && typeof b.scrollIntoView === "function") {
-        try { b.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); }
-        catch (e) { /* noop */ }
+  function lastViewedChartKey() {
+    try {
+      var v = window.MARKET_CHART_VIEWER;
+      if (v && typeof v.getState === "function") {
+        var st = v.getState();
+        if (st && st.key) return st.key;
       }
-    }
-  }
-
-  function syncQuickNavToScroll() {
-    if (quickMenuOpen) return;
-    var dp = $("day-panel");
-    if (!dp || typeof dp.getBoundingClientRect !== "function") return;
-    var line = stickyBarHeight() + 12;
-    var dpTop = dp.getBoundingClientRect().top;
-    if (dpTop > line + 24) {
-      var pick = "ticker";
-      var zones = [["ticker", "ticker-card"], ["calendar", "cal-card"]];
-      for (var i = 0; i < zones.length; i++) {
-        var n = $(zones[i][1]);
-        if (n && typeof n.getBoundingClientRect === "function" && n.getBoundingClientRect().top <= line + 120) pick = zones[i][0];
-      }
-      setQuickActive(pick);
-    } else {
-      var sec = state.section;
-      if (sec === "flows") {
-        var wc = $("watch-card");
-        if (wc && typeof wc.getBoundingClientRect === "function") {
-          var wr = wc.getBoundingClientRect();
-          if (wr.top <= line + 120 && wr.bottom > line) sec = "watch";
-        }
-      }
-      setQuickActive(sec);
-    }
-  }
-
-  function onQuickScroll() {
-    if (quickScrollPending) return;
-    quickScrollPending = true;
-    var run = function () { quickScrollPending = false; syncQuickNavToScroll(); };
-    if (typeof window.requestAnimationFrame === "function") window.requestAnimationFrame(run);
-    else run();
+    } catch (e) { /* noop */ }
+    return null;
   }
 
   function defaultChartKey() {
     var ids = watchIds();
     if (ids && ids.length) return ids[0];
-    return "kospi";
+    return "005930";
   }
 
   function quickGo(id) {
     closeQuickMenu();
     if (id === "chart") {
-      openChartFor(lastChartKey || defaultChartKey());
+      openChartFor(lastViewedChartKey() || defaultChartKey());
       return;
     }
     if (id === "ticker") {
-      setQuickActive("ticker");
       scrollToTarget($("ticker-card"));
       return;
     }
     if (id === "watch") {
-      setSection("flows", false);
-      setQuickActive("watch");
-      if (watchCardParked) scrollToTarget($("day-panel"));
-      else scrollToTarget($("watch-card"), $("watch-search"));
+      setSection("watch", true, $("watch-search"));
       return;
     }
     if (id === "calendar") {
-      setQuickActive("calendar");
       scrollToTarget($("cal-card"));
       return;
     }
@@ -4675,7 +4511,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
   }
 
   function bindQuickMenu() {
-    buildQuickNav();
+    buildQuickMenu();
     var btn = $("quick-menu-btn");
     if (btn) btn.addEventListener("click", function () { setQuickMenu(!quickMenuOpen); });
     var back = $("quick-menu-backdrop");
@@ -4690,9 +4526,6 @@ details[open] > summary .chev { transform: rotate(180deg); }
           if (ev.preventDefault) ev.preventDefault();
         }
       });
-    }
-    if (typeof window.addEventListener === "function") {
-      window.addEventListener("scroll", onQuickScroll, { passive: true });
     }
   }
 
@@ -4746,7 +4579,6 @@ details[open] > summary .chev { transform: rotate(180deg); }
   setQuickMenu(false);
   renderCalendar();
   renderDay();
-  syncQuickNavToScroll();
 })();
 </script>
 </body>
