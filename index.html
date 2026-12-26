@@ -1067,6 +1067,9 @@ details[open] > summary .chev { transform: rotate(180deg); }
 .flow-rank { font-family: var(--mono); font-size: 12.5px; font-weight: 700; color: var(--quiet); }
 .flow-item:nth-child(-n+3) .flow-rank { color: var(--accent-2); }
 .flow-main { min-width: 0; }
+.flow-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+.flow-head .flow-name { flex: 1; min-width: 0; }
+.flow-head .chart-link-btn { flex: none; min-height: 34px; padding: 3px 8px; font-size: 11.5px; }
 .flow-name { font-size: 15.5px; line-height: 1.45; font-weight: 700; letter-spacing: -0.01em; color: var(--bright); }
 .flow-code { margin-left: 6px; font-family: var(--mono); font-size: 11.5px; font-weight: 500; color: var(--quiet); white-space: nowrap; }
 .flow-sub { margin-top: 2px; font-size: 13.5px; line-height: 1.55; color: var(--quiet); }
@@ -2429,6 +2432,26 @@ details[open] > summary .chev { transform: rotate(180deg); }
       if (String(s.code || "").toLowerCase() === want || String(s.sym || "").toLowerCase() === want) return ids[i];
     }
     return null;
+  }
+
+  function chartKeyForName(name) {
+    var ch = window.MARKET_CHARTS;
+    if (!ch || !ch.symbols || !name) return null;
+    var want = String(name).replace(/\s+/g, "").toLowerCase();
+    if (!want) return null;
+    var ids = Object.keys(ch.symbols);
+    for (var i = 0; i < ids.length; i++) {
+      var s = ch.symbols[ids[i]];
+      if (!s) continue;
+      var nm = String(s.name || "").replace(/\s+/g, "").toLowerCase();
+      if (nm && nm === want) return ids[i];
+    }
+    return null;
+  }
+
+  function chartKeyForFlowItem(item) {
+    if (!item) return null;
+    return chartKeyByCode(item.code) || chartKeyForName(item.name);
   }
 
   function openChartFor(chartKey) {
@@ -3891,9 +3914,13 @@ details[open] > summary .chev { transform: rotate(180deg); }
     var li = el("li", "flow-item");
     li.appendChild(el("span", "flow-rank", String(item.rank)));
     var main = el("div", "flow-main");
+    var headLine = el("div", "flow-head");
     var nameLine = el("p", "flow-name", item.name);
     nameLine.appendChild(el("span", "flow-code", (item.market ? item.market + " · " : "") + item.code));
-    main.appendChild(nameLine);
+    headLine.appendChild(nameLine);
+    var chartKey = chartKeyForFlowItem(item);
+    if (chartKey) headLine.appendChild(chartButton(chartKey, "flow-chart-btn"));
+    main.appendChild(headLine);
 
     var priceLine = el("p", "flow-sub");
     priceLine.appendChild(document.createTextNode(formatPrice(item.close !== undefined ? item.close : item.price) + " "));
@@ -4197,9 +4224,13 @@ details[open] > summary .chev { transform: rotate(180deg); }
           flows.intradayBothSell.forEach(function (item) {
             var li = el("li", "flow-item");
             var main = el("div", "flow-main");
+            var headLine = el("div", "flow-head");
             var nameLine = el("p", "flow-name", item.name);
             nameLine.appendChild(el("span", "flow-code", item.code));
-            main.appendChild(nameLine);
+            headLine.appendChild(nameLine);
+            var sellChartKey = chartKeyForFlowItem(item);
+            if (sellChartKey) headLine.appendChild(chartButton(sellChartKey, "flow-chart-btn"));
+            main.appendChild(headLine);
             var priceLine = el("p", "flow-sub");
             priceLine.appendChild(document.createTextNode(formatPrice(item.close) + (typeof item.change === "number" ? " " : "")));
             if (typeof item.change === "number") {
