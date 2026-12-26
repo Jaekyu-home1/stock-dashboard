@@ -1802,24 +1802,6 @@ details[open] > summary .chev { transform: rotate(180deg); }
     </div>
   </section>
 
-  <section class="card watch-card" id="watch-card" aria-labelledby="watch-title">
-    <div class="watch-head">
-      <h2 class="watch-title" id="watch-title">⭐ 내 관심종목</h2>
-      <span class="watch-count" id="watch-count"></span>
-    </div>
-    <div class="watch-search-wrap">
-      <input type="search" class="watch-search" id="watch-search" placeholder="종목명·티커 검색 (예: 테슬라, 삼성전자, SOL)" aria-label="관심종목 추가할 종목 검색" autocomplete="off">
-      <div class="watch-results" id="watch-results" aria-label="검색 결과" hidden></div>
-      <div class="watch-nomatch" id="watch-nomatch" hidden>
-        <span id="watch-nomatch-text"></span>
-        <a class="wres-request" id="watch-request" href="prompt:관심종목에 종목 추가하고 차트 넣어줘">📩 이 종목 데이터 추가 요청</a>
-      </div>
-    </div>
-    <div class="watch-list" id="watch-list" aria-label="등록된 관심종목"></div>
-    <p class="watch-empty" id="watch-empty">아직 등록한 관심종목이 없습니다. 검색창에서 종목명이나 티커를 찾아 <b>+ 관심</b>을 누르면 이곳에 카드로 표시되고, 카드를 탭하면 바로 봉차트가 열립니다.</p>
-    <p class="watch-foot" id="watch-foot"></p>
-  </section>
-
   <section class="card cal-card" id="cal-card" aria-labelledby="cal-title">
     <div class="cal-head">
       <button type="button" class="cal-nav" id="cal-prev" aria-label="이전 주">
@@ -1861,6 +1843,27 @@ details[open] > summary .chev { transform: rotate(180deg); }
     </div>
     <div id="snapshot"></div>
   </section>
+
+  <!-- ⭐ 내 관심종목: ④ 수급·추천주 탭 패널 맨 위로 이동되며, 다른 탭을 보는 동안에는 이 숨김 보관소에 머문다 -->
+  <div id="watch-parking" hidden>
+    <section class="card watch-card" id="watch-card" aria-labelledby="watch-title">
+      <div class="watch-head">
+        <h2 class="watch-title" id="watch-title">⭐ 내 관심종목</h2>
+        <span class="watch-count" id="watch-count"></span>
+      </div>
+      <div class="watch-search-wrap">
+        <input type="search" class="watch-search" id="watch-search" placeholder="종목명·티커 검색 (예: 테슬라, 삼성전자, SOL)" aria-label="관심종목 추가할 종목 검색" autocomplete="off">
+        <div class="watch-results" id="watch-results" aria-label="검색 결과" hidden></div>
+        <div class="watch-nomatch" id="watch-nomatch" hidden>
+          <span id="watch-nomatch-text"></span>
+          <a class="wres-request" id="watch-request" href="prompt:관심종목에 종목 추가하고 차트 넣어줘">📩 이 종목 데이터 추가 요청</a>
+        </div>
+      </div>
+      <div class="watch-list" id="watch-list" aria-label="등록된 관심종목"></div>
+      <p class="watch-empty" id="watch-empty">아직 등록한 관심종목이 없습니다. 검색창에서 종목명이나 티커를 찾아 <b>+ 관심</b>을 누르면 이곳에 카드로 표시되고, 카드를 탭하면 바로 봉차트가 열립니다.</p>
+      <p class="watch-foot" id="watch-foot"></p>
+    </section>
+  </div>
 
   <footer class="foot" id="foot"></footer>
 </main>
@@ -1959,6 +1962,26 @@ details[open] > summary .chev { transform: rotate(180deg); }
   var archive = window.US_KR_ARCHIVE || { snapshots: {} };
 
   function $(id) { return document.getElementById(id); }
+
+  /* ======================================================
+   * ⭐ 내 관심종목 카드: ④ 수급·추천주 탭 패널 맨 위에만 붙는다.
+   *   다른 탭을 보는 동안에는 숨김 보관소(#watch-parking)에 머문다.
+   * ====================================================== */
+  var watchCardEl = $("watch-card");
+  var watchParkingEl = $("watch-parking");
+  var watchCardParked = true;
+
+  function parkWatchCard() {
+    if (!watchCardEl || watchCardParked) return;
+    if (watchParkingEl) watchParkingEl.appendChild(watchCardEl);
+    watchCardParked = true;
+  }
+
+  function mountWatchCard(container) {
+    if (!watchCardEl || !container) return;
+    container.appendChild(watchCardEl);
+    watchCardParked = false;
+  }
 
   function el(tag, className, text) {
     var e = document.createElement(tag);
@@ -3122,6 +3145,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
 
   function renderSnapshot(session) {
     var snapBox = $("snapshot");
+    parkWatchCard();
     clear(snapBox);
     var snap = session.snap || {};
 
@@ -3154,6 +3178,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
     setQuickActive(id);
     var cur = findSession(state.sessionKey);
     if (!cur) {
+      parkWatchCard();
       if (doScroll) scrollToTarget($("day-panel"));
       return;
     }
@@ -3168,6 +3193,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
     } else if (state.section === "sectors") {
       buildSectors(snap, container);
     } else if (state.section === "flows") {
+      mountWatchCard(container);
       container.appendChild(buildFlows(snap));
     } else if (state.section === "schedule") {
       container.appendChild(buildSchedule(snap, session));
@@ -4564,14 +4590,22 @@ details[open] > summary .chev { transform: rotate(180deg); }
     var dpTop = dp.getBoundingClientRect().top;
     if (dpTop > line + 24) {
       var pick = "ticker";
-      var zones = [["ticker", "ticker-card"], ["watch", "watch-card"], ["calendar", "cal-card"]];
+      var zones = [["ticker", "ticker-card"], ["calendar", "cal-card"]];
       for (var i = 0; i < zones.length; i++) {
         var n = $(zones[i][1]);
         if (n && typeof n.getBoundingClientRect === "function" && n.getBoundingClientRect().top <= line + 120) pick = zones[i][0];
       }
       setQuickActive(pick);
     } else {
-      setQuickActive(state.section);
+      var sec = state.section;
+      if (sec === "flows") {
+        var wc = $("watch-card");
+        if (wc && typeof wc.getBoundingClientRect === "function") {
+          var wr = wc.getBoundingClientRect();
+          if (wr.top <= line + 120 && wr.bottom > line) sec = "watch";
+        }
+      }
+      setQuickActive(sec);
     }
   }
 
@@ -4601,8 +4635,10 @@ details[open] > summary .chev { transform: rotate(180deg); }
       return;
     }
     if (id === "watch") {
+      setSection("flows", false);
       setQuickActive("watch");
-      scrollToTarget($("watch-card"), $("watch-search"));
+      if (watchCardParked) scrollToTarget($("day-panel"));
+      else scrollToTarget($("watch-card"), $("watch-search"));
       return;
     }
     if (id === "calendar") {
