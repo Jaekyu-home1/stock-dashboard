@@ -3438,13 +3438,12 @@ details[open] > summary .chev { transform: rotate(180deg); }
    * ② 미국 뉴스 (태그 필터 + 클릭다운)
    * ====================================================== */
   var NEWS_CATS = [
-    { id: "all", label: "전체" },
-    { id: "coin", label: "코인" },
     { id: "policy", label: "정책·관세" },
     { id: "macro", label: "매크로·금리" },
     { id: "geo", label: "지정학·유가" },
     { id: "dividend", label: "배당·수급" },
-    { id: "ai", label: "AI·기업" }
+    { id: "ai", label: "AI·기업" },
+    { id: "coin", label: "코인" }
   ];
   var NEWS_RULES = [
     { id: "coin", re: /비트코인|이더리움|XRP|암호화폐|가상자산|스테이블코인|GENIUS|BTC|ETH/ },
@@ -3454,7 +3453,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
     { id: "macro", re: /CPI|PCE|금리|10년물|2년물|달러인덱스|원\/달러|달러\/엔|환율|GDP|실업률|예산|위안화|연은|FOMC|뉴욕증시|다우|S&P500|나스닥/ },
     { id: "ai", re: /빅테크|AI|MSFT|알파벳|애플|앤트로픽|엔비디아|SK하이닉스|마이크론|AMD|브로드컴|반도체|필라델피아/ }
   ];
-  var newsFilter = "all";
+  var newsFilter = "policy";
 
   function newsCatOf(n) {
     if (n.category && newsCatLabel(n.category)) return n.category;
@@ -3484,8 +3483,13 @@ details[open] > summary .chev { transform: rotate(180deg); }
 
     var nav = el("nav", "nfilters");
     nav.setAttribute("aria-label", "뉴스 태그 필터");
+    if (!cats[newsFilter]) {
+      for (var fi = 0; fi < NEWS_CATS.length; fi++) {
+        if (cats[NEWS_CATS[fi].id]) { newsFilter = NEWS_CATS[fi].id; break; }
+      }
+    }
     NEWS_CATS.forEach(function (c) {
-      var count = c.id === "all" ? news.length : (cats[c.id] || 0);
+      var count = cats[c.id] || 0;
       var btn = el("button", "nchip", c.label + " " + count);
       btn.type = "button";
       btn.dataset.cat = c.id;
@@ -3530,7 +3534,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
         b.setAttribute("aria-pressed", String(b.dataset.cat === id));
       });
       Array.prototype.forEach.call(ul.children, function (item) {
-        if (id === "all" || item.dataset.cat === id) item.removeAttribute("hidden");
+        if (item.dataset.cat === id) item.removeAttribute("hidden");
         else item.setAttribute("hidden", "");
       });
     }
