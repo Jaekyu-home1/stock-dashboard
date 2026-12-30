@@ -4585,9 +4585,19 @@ details[open] > summary .chev { transform: rotate(180deg); }
   }
 
   var foot = $("foot");
-  if (data.footer) {
-    if (data.footer.note) foot.appendChild(el("p", "", data.footer.note));
-    if (data.footer.sources) foot.appendChild(el("p", "", data.footer.sources));
+  if (data.footer && (data.footer.note || data.footer.sources)) {
+    var det = document.createElement("details");
+    det.style.cssText = "margin-top:8px;";
+    var sum = document.createElement("summary");
+    sum.textContent = "참고용 · 투자 권유 아님 · 출처 및 산정 기준 보기";
+    sum.style.cssText = "cursor:pointer;font-size:12px;color:#98918A;list-style:none;text-align:center;padding:6px 0;";
+    det.appendChild(sum);
+    var body = el("div", "");
+    body.style.cssText = "margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.03);font-size:11px;line-height:1.55;text-align:left;";
+    if (data.footer.note) body.appendChild(el("p", "", data.footer.note));
+    if (data.footer.sources) body.appendChild(el("p", "", data.footer.sources));
+    det.appendChild(body);
+    foot.appendChild(det);
   }
 
   var wSearch = $("watch-search");
